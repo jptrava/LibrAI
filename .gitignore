@@ -1,0 +1,22 @@
+# Ambientes Virtuais
+venv311/
+venv/
+env/
+.env
+
+# Datasets (Arquivos muito grandes para o GitHub)
+dataset/
+dataset_mascarado/
+
+# Cache do Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# IDEs
+.vscode/
+.idea/
+
+# Logs e Modelos Temporários
+*.log
+checkpoint/

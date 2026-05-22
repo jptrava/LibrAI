@@ -6,7 +6,6 @@ from tensorflow.keras.models import Model
 import json
 import os
 
-# Configurações baseadas no artigo
 IMG_SIZE = (64, 64)
 BATCH_SIZE = 32
 DATASET_PATH = os.path.join('dataset', 'train')

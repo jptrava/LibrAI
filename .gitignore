@@ -1,6 +1,7 @@
 # Ambientes Virtuais
 venv311/
 venv/
+.venv/
 env/
 .env
 

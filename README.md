@@ -33,7 +33,7 @@ letras, recebe uma pontuação e acompanha seu progresso.
 - Estabilização temporal das previsões.
 - Registro de tentativas, pontuação e evolução.
 - Autenticação, autorização e deploy.
-- Conversão da palavra final em voz.
+
 
 O arquivo `app_gui.py` carrega `handtracker_mobilenetv2.h5`, enquanto o
 treinamento também gera o checkpoint `best_handtracker_mobilenetv2.h5`. A
@@ -107,7 +107,7 @@ O frontend deve oferecer:
 - Contagem regressiva.
 - Resultado do exercício.
 - Pontuação, sequência de acertos e histórico.
-- Botão para falar a palavra usando `SpeechSynthesis` do navegador.
+
 
 ### Backend
 

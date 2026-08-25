@@ -1,0 +1,606 @@
+/**
+ * HandTracker Web — Cliente
+ * Gerencia câmera, WebSocket, e toda a lógica do jogo no browser.
+ */
+
+// ============================================================
+// 1. ESTADO GLOBAL
+// ============================================================
+let ws = null;
+let videoEl = null;
+let captureCanvas = null;
+let captureCtx = null;
+let overlayCanvas = null;
+let overlayCtx = null;
+let frameInterval = null;
+let timerInterval = null;
+let timeLimit = 30;
+let timeLeft = 30;
+let gameState = "menu"; // menu | playing | feedback | gameover
+
+// ============================================================
+// 2. REFERÊNCIAS DOM
+// ============================================================
+const $ = (id) => document.getElementById(id);
+
+const screens = {
+    menu: $("screen-menu"),
+    game: $("screen-game"),
+    gameover: $("screen-gameover"),
+};
+
+const hud = {
+    score: $("hud-score"),
+    round: $("hud-round"),
+    streak: $("hud-streak"),
+};
+
+const cam = {
+    container: $("camera-container"),
+    loading: $("camera-loading"),
+    predictionBadge: $("prediction-badge"),
+    liveIcon: $("live-icon"),
+    liveLabel: $("live-label"),
+    liveConfidence: $("live-confidence"),
+    stabDots: [0, 1, 2, 3].map((i) => $(`stab-${i}`)),
+    stabBar: $("stabilization-bar"),
+};
+
+const challenge = {
+    targetLetter: $("target-letter"),
+    timerFill: $("timer-fill"),
+    timerText: $("timer-text"),
+    tipText: $("tip-text"),
+};
+
+const feedback = {
+    overlay: $("feedback-overlay"),
+    card: $("feedback-card"),
+    emoji: $("feedback-emoji"),
+    title: $("feedback-title"),
+    detail: $("feedback-detail"),
+    scoreBadge: $("feedback-score-badge"),
+    score: $("feedback-score"),
+};
+
+const gameover = {
+    finalScore: $("final-score"),
+    statCorrect: $("stat-correct"),
+    statStreak: $("stat-streak"),
+    statAccuracy: $("stat-accuracy"),
+};
+
+const connectionOverlay = $("connection-overlay");
+
+// ============================================================
+// 3. NAVEGAÇÃO ENTRE TELAS
+// ============================================================
+function showScreen(screenId) {
+    document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+    const screen = document.getElementById(`screen-${screenId}`);
+    if (screen) {
+        screen.classList.add("active");
+    }
+}
+
+// ============================================================
+// 4. CÂMERA
+// ============================================================
+async function startCamera() {
+    videoEl = $("video");
+    captureCanvas = $("capture-canvas");
+    captureCtx = captureCanvas.getContext("2d");
+    overlayCanvas = $("overlay-canvas");
+    overlayCtx = overlayCanvas.getContext("2d");
+
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+                facingMode: "user",
+                width: { ideal: 640 },
+                height: { ideal: 480 },
+            },
+            audio: false,
+        });
+        videoEl.srcObject = stream;
+        await videoEl.play();
+
+        // Espera o vídeo estar pronto
+        await new Promise((resolve) => {
+            if (videoEl.readyState >= 2) return resolve();
+            videoEl.addEventListener("loadeddata", resolve, { once: true });
+        });
+
+        // Set dimensions for overlay
+        overlayCanvas.width = videoEl.videoWidth;
+        overlayCanvas.height = videoEl.videoHeight;
+
+        cam.loading.classList.add("hidden");
+    } catch (err) {
+        cam.loading.innerHTML = `
+            <span style="font-size:2rem">📷</span>
+            <span>Não foi possível acessar a câmera</span>
+            <span style="font-size:0.8rem; color:var(--text-dim)">${err.message}</span>
+        `;
+        throw err;
+    }
+}
+
+// ============================================================
+// 5. WEBSOCKET
+// ============================================================
+function connectWebSocket() {
+    return new Promise((resolve, reject) => {
+        const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+        ws = new WebSocket(`${protocol}//${window.location.host}/ws`);
+
+        ws.onopen = () => {
+            console.log("[WS] Conectado");
+            resolve();
+        };
+
+        ws.onclose = () => {
+            console.log("[WS] Desconectado");
+            if (gameState === "playing") {
+                stopSendingFrames();
+            }
+        };
+
+        ws.onerror = (e) => {
+            console.error("[WS] Erro", e);
+            reject(e);
+        };
+
+        ws.onmessage = (event) => {
+            const msg = JSON.parse(event.data);
+            handleServerMessage(msg);
+        };
+    });
+}
+
+function send(obj) {
+    if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify(obj));
+    }
+}
+
+// ============================================================
+// 6. ENVIO DE FRAMES
+// ============================================================
+function startSendingFrames() {
+    if (frameInterval) clearInterval(frameInterval);
+
+    frameInterval = setInterval(() => {
+        if (gameState !== "playing" || !videoEl || videoEl.readyState < 2) return;
+
+        captureCanvas.width = videoEl.videoWidth;
+        captureCanvas.height = videoEl.videoHeight;
+        captureCtx.drawImage(videoEl, 0, 0);
+
+        const dataUrl = captureCanvas.toDataURL("image/jpeg", 0.7);
+        send({ type: "frame", data: dataUrl });
+    }, 250); // ~4 fps
+}
+
+function stopSendingFrames() {
+    if (frameInterval) {
+        clearInterval(frameInterval);
+        frameInterval = null;
+    }
+}
+
+// ============================================================
+// 7. TIMER
+// ============================================================
+function startTimer(seconds) {
+    timeLimit = seconds;
+    timeLeft = seconds;
+    updateTimerUI();
+
+    if (timerInterval) clearInterval(timerInterval);
+
+    timerInterval = setInterval(() => {
+        timeLeft -= 1;
+        updateTimerUI();
+
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            send({ type: "timeout" });
+        }
+    }, 1000);
+}
+
+function stopTimer() {
+    if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+    }
+}
+
+function updateTimerUI() {
+    const pct = Math.max(0, (timeLeft / timeLimit) * 100);
+    challenge.timerFill.style.width = pct + "%";
+    challenge.timerText.textContent = timeLeft + "s";
+
+    const isWarning = timeLeft <= 5;
+    challenge.timerFill.classList.toggle("warning", isWarning);
+    challenge.timerText.classList.toggle("warning", isWarning);
+}
+
+// ============================================================
+// 8. HANDLER DE MENSAGENS DO SERVIDOR
+// ============================================================
+function handleServerMessage(msg) {
+    switch (msg.type) {
+        case "challenge":
+            onChallenge(msg);
+            break;
+        case "prediction":
+            onPrediction(msg);
+            break;
+        case "result":
+            onResult(msg);
+            break;
+        case "game_over":
+            onGameOver(msg);
+            break;
+    }
+}
+
+// ----- Challenge (novo desafio) -----
+function onChallenge(msg) {
+    gameState = "playing";
+
+    challenge.targetLetter.textContent = msg.target;
+    hud.score.textContent = msg.score;
+    hud.round.textContent = `${msg.round}/${msg.total_rounds}`;
+    hud.streak.textContent = `${msg.streak} 🔥`;
+
+    // Reset UI da predição
+    cam.liveIcon.textContent = "✋";
+    cam.liveLabel.textContent = "Mostre sua mão";
+    cam.liveConfidence.textContent = "";
+    cam.predictionBadge.classList.remove("detected");
+
+    // Reset estabilização
+    cam.stabDots.forEach((d) => d.classList.remove("filled"));
+
+    // Reset tip
+    challenge.tipText.textContent =
+        "Posicione sua mão na frente da câmera e faça o sinal. Mantenha firme por 2 segundos.";
+
+    startTimer(msg.time_limit);
+    startSendingFrames();
+}
+
+// ----- Prediction (ao vivo) -----
+function onPrediction(msg) {
+    if (gameState !== "playing") return;
+
+    // Limpa o canvas de overlay
+    if (overlayCtx) {
+        overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+    }
+
+    if (!msg.hand_detected) {
+        cam.liveIcon.textContent = "✋";
+        cam.liveLabel.textContent = "Mostre sua mão";
+        cam.liveConfidence.textContent = "";
+        cam.predictionBadge.classList.remove("detected");
+        cam.stabDots.forEach((d) => d.classList.remove("filled"));
+        return;
+    }
+
+    if (msg.label) {
+        cam.liveIcon.textContent = "🔤";
+        cam.liveLabel.textContent = msg.label;
+        cam.liveConfidence.textContent = msg.confidence + "%";
+        cam.predictionBadge.classList.add("detected");
+    } else {
+        cam.liveIcon.textContent = "🤔";
+        cam.liveLabel.textContent = "Sinal fraco";
+        cam.liveConfidence.textContent = msg.confidence + "%";
+        cam.predictionBadge.classList.remove("detected");
+    }
+
+    // Draw landmarks if present
+    if (msg.landmarks && msg.landmarks.length > 0 && overlayCtx) {
+        drawHandLandmarks(overlayCtx, overlayCanvas.width, overlayCanvas.height, msg.landmarks);
+    }
+
+    // Atualiza dots de estabilização
+    const stab = msg.stabilization || 0;
+    const target = msg.stabilization_target || 4;
+    cam.stabDots.forEach((dot, i) => {
+        dot.classList.toggle("filled", i < stab);
+    });
+}
+
+// ----- Result (acertou/errou) -----
+function onResult(msg) {
+    gameState = "feedback";
+    stopSendingFrames();
+    stopTimer();
+
+    // Atualiza HUD
+    animateValue(hud.score, msg.score);
+    hud.streak.textContent = `${msg.streak} 🔥`;
+    popElement(hud.score);
+
+    // Monta feedback card
+    feedback.card.classList.remove("correct", "wrong");
+
+    if (msg.is_correct) {
+        feedback.emoji.textContent = "🎉";
+        feedback.title.textContent = "ACERTOU!";
+        feedback.detail.textContent = `Letra "${msg.target}" reconhecida em ${msg.elapsed}s`;
+        feedback.card.classList.add("correct");
+
+        // Calcula pontos ganhos (aproximação)
+        const speedBonus = Math.max(0, Math.round((15 - msg.elapsed) * 10));
+        feedback.score.textContent = `+${100 + speedBonus}`;
+
+        // Confetti! 🎉
+        if (typeof confetti === "function") {
+            confetti({
+                particleCount: 80,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ["#00ff88", "#00d4ff", "#ffffff"],
+            });
+        }
+    } else {
+        if (msg.timeout) {
+            feedback.emoji.textContent = "⏰";
+            feedback.title.textContent = "TEMPO ESGOTADO!";
+            feedback.detail.textContent = `A letra era "${msg.target}"`;
+        } else {
+            feedback.emoji.textContent = "😅";
+            feedback.title.textContent = "ERROU!";
+            feedback.detail.textContent = `Você fez "${msg.detected}", mas era "${msg.target}"`;
+        }
+        feedback.card.classList.add("wrong");
+        feedback.score.textContent = "+0";
+    }
+
+    feedback.overlay.classList.remove("hidden");
+
+    // Após 2.5s, avança
+    setTimeout(() => {
+        feedback.overlay.classList.add("hidden");
+        send({ type: "next" });
+    }, 2500);
+}
+
+// ----- Game Over -----
+function onGameOver(msg) {
+    gameState = "gameover";
+    stopSendingFrames();
+    stopTimer();
+    stopCamera();
+
+    gameover.finalScore.textContent = msg.score;
+    gameover.statCorrect.textContent = `${msg.correct}/${msg.rounds}`;
+    gameover.statStreak.textContent = msg.best_streak;
+    gameover.statAccuracy.textContent = msg.rounds > 0
+        ? `${Math.round((msg.correct / msg.rounds) * 100)}%`
+        : "0%";
+
+    // Reseta o input do nome
+    const nameInput = document.getElementById("player-name");
+    if (nameInput) {
+        nameInput.value = ""; // Deixa vazio para o usuário digitar
+        nameInput.style.display = "block";
+    }
+    const saveForm = document.getElementById("save-score-form");
+    if (saveForm) saveForm.style.display = "flex"; // Mostra o form para digitar o nome
+
+    showScreen("gameover");
+
+    // Confetti final se pontuação boa
+    if (msg.correct >= 5 && typeof confetti === "function") {
+        setTimeout(() => {
+            confetti({
+                particleCount: 150,
+                spread: 100,
+                origin: { y: 0.4 },
+                colors: ["#00ff88", "#00d4ff", "#ffb830", "#ffffff"],
+            });
+        }, 500);
+    }
+
+}
+
+// ============================================================
+// 9. CONTROLE DO JOGO
+// ============================================================
+async function startGame() {
+    showScreen("game");
+
+    try {
+        // Mostra loading de conexão
+        connectionOverlay.classList.remove("hidden");
+
+        await startCamera();
+        await connectWebSocket();
+
+        connectionOverlay.classList.add("hidden");
+
+        // Começa o jogo
+        send({ type: "start" });
+    } catch (err) {
+        console.error("Erro ao iniciar:", err);
+        connectionOverlay.innerHTML = `
+            <div class="connection-card">
+                <span style="font-size:2rem">❌</span>
+                <span>Erro ao conectar</span>
+                <span style="font-size:0.8rem; color:var(--text-dim)">${err.message || "Verifique se o servidor está rodando"}</span>
+                <button class="btn-primary" style="margin-top:16px; padding:12px 32px; font-size:0.9rem" onclick="location.reload()">Tentar de novo</button>
+            </div>
+        `;
+        connectionOverlay.classList.remove("hidden");
+    }
+}
+
+function restartGame() {
+    // Fecha WebSocket anterior
+    if (ws) {
+        ws.close();
+        ws = null;
+    }
+    showScreen("menu");
+}
+
+// ============================================================
+// 10. LEADERBOARD
+// ============================================================
+async function saveScore() {
+    const nameInput = document.getElementById("player-name");
+    const name = nameInput ? nameInput.value.trim() : "";
+
+    if (!name) {
+        alert("Por favor, digite seu nome para salvar no ranking!");
+        return;
+    }
+
+    const score = parseInt(gameover.finalScore.textContent, 10) || 0;
+
+    try {
+        const res = await fetch("/api/scores", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, score })
+        });
+        if (res.ok) {
+            showLeaderboard();
+        } else {
+            alert("Erro ao salvar pontuação.");
+        }
+    } catch (err) {
+        console.error("Erro no fetch:", err);
+        alert("Erro de conexão ao salvar pontuação.");
+    }
+}
+
+async function showLeaderboard() {
+    showScreen("leaderboard");
+    const listEl = document.getElementById("leaderboard-list");
+    listEl.innerHTML = `<div class="spinner" style="margin: 0 auto;"></div>`;
+
+    try {
+        const res = await fetch("/api/scores");
+        const data = await res.json();
+
+        listEl.innerHTML = "";
+        if (data.length === 0) {
+            listEl.innerHTML = `<p style="color: var(--text-muted); padding: 20px;">Nenhuma pontuação ainda. Seja o primeiro!</p>`;
+            return;
+        }
+
+        data.forEach((item, index) => {
+            const date = new Date(item.date).toLocaleDateString();
+            const el = document.createElement("div");
+            el.className = "leaderboard-item";
+            el.innerHTML = `
+                <span class="lb-rank">#${index + 1}</span>
+                <span class="lb-name">${item.name} <span style="font-size:0.7rem; color:var(--text-dim); margin-left: 8px;">${date}</span></span>
+                <span class="lb-score">${item.score}</span>
+            `;
+            listEl.appendChild(el);
+        });
+
+    } catch (err) {
+        console.error(err);
+        listEl.innerHTML = `<p style="color: var(--error);">Erro ao carregar ranking.</p>`;
+    }
+}
+
+function stopCamera() {
+    if (videoEl && videoEl.srcObject) {
+        videoEl.srcObject.getTracks().forEach((t) => t.stop());
+        videoEl.srcObject = null;
+    }
+}
+
+function quitGame() {
+    // Send a message to the backend to end the game early, or simply transition to menu
+    if (ws) {
+        ws.close();
+        ws = null;
+    }
+    stopSendingFrames();
+    stopTimer();
+    stopCamera();
+    showScreen("menu");
+}
+
+// ============================================================
+// 10. DESENHO DE LANDMARKS
+// ============================================================
+const HAND_CONNECTIONS = [
+    [0, 1], [1, 2], [2, 3], [3, 4],       // Thumb
+    [0, 5], [5, 6], [6, 7], [7, 8],       // Index
+    [5, 9], [9, 10], [10, 11], [11, 12],  // Middle
+    [9, 13], [13, 14], [14, 15], [15, 16], // Ring
+    [13, 17], [0, 17], [17, 18], [18, 19], [19, 20] // Pinky
+];
+
+function drawHandLandmarks(ctx, w, h, landmarks) {
+    ctx.clearRect(0, 0, w, h);
+    ctx.save();
+
+    // As the video is mirrored (scaleX(-1)), we must mirror the coordinates
+    // MediaPipe normalizes from 0 to 1
+
+    // Draw connections
+    ctx.strokeStyle = "rgba(0, 212, 255, 0.7)";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    for (let i = 0; i < HAND_CONNECTIONS.length; i++) {
+        const [start, end] = HAND_CONNECTIONS[i];
+        if (landmarks[start] && landmarks[end]) {
+            const x1 = landmarks[start].x * w;
+            const y1 = landmarks[start].y * h;
+            const x2 = landmarks[end].x * w;
+            const y2 = landmarks[end].y * h;
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+        }
+    }
+    ctx.stroke();
+
+    // Draw landmarks
+    ctx.fillStyle = "#00ff88";
+    for (let i = 0; i < landmarks.length; i++) {
+        const x = landmarks[i].x * w;
+        const y = landmarks[i].y * h;
+        ctx.beginPath();
+        ctx.arc(x, y, 6, 0, 2 * Math.PI);
+        ctx.fill();
+        ctx.strokeStyle = "white";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+    }
+    ctx.restore();
+}
+
+// ============================================================
+// 11. HELPERS DE UI
+// ============================================================
+function popElement(el) {
+    el.classList.remove("pop");
+    // Force reflow
+    void el.offsetWidth;
+    el.classList.add("pop");
+}
+
+function animateValue(el, newValue) {
+    el.textContent = newValue;
+    popElement(el);
+}
+
+// ============================================================
+// 11. INIT
+// ============================================================
+console.log("[HandTracker Web] App carregado. Pronto para jogar!");

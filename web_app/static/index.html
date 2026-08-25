@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HandTracker | Aprenda Libras com IA</title>
+    <meta name="description"
+        content="Aprenda o alfabeto de Libras com inteligência artificial. Pratique sinais pela câmera e receba feedback em tempo real." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="/static/style.css?v=9" />
+</head>
+
+<body>
+
+    <!-- ============================== -->
+    <!--        TELA 1 — MENU           -->
+    <!-- ============================== -->
+    <section id="screen-menu" class="screen active">
+        <div class="menu-container">
+            <div class="logo-glow"></div>
+            <h1 class="menu-title">HAND<span class="accent">TRACKER</span></h1>
+            <p class="menu-subtitle">Aprenda o alfabeto de Libras com Inteligência Artificial</p>
+
+            <div class="menu-features">
+                <div class="feature-item">
+                    <span class="feature-icon">📷</span>
+                    <span>Câmera em tempo real</span>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon">🧠</span>
+                    <span>IA reconhece seus sinais</span>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon">🏆</span>
+                    <span>Pontuação e ranking</span>
+                </div>
+            </div>
+
+            <button id="btn-start" class="btn-primary" onclick="startGame()">
+                <span class="btn-icon">🤟</span> JOGAR
+            </button>
+
+            <button class="btn-secondary" onclick="showLeaderboard()" style="margin-top: 12px; width: 100%; justify-content: center; max-width: 300px; margin-left: auto; margin-right: auto;">
+                <span class="btn-icon">🏆</span> VER RANKING
+            </button>
+
+            <p class="menu-hint">Permita o acesso à câmera quando solicitado</p>
+        </div>
+    </section>
+
+    <!-- ============================== -->
+    <!--       TELA 2 — JOGO            -->
+    <!-- ============================== -->
+    <section id="screen-game" class="screen">
+        <!-- Header com stats -->
+        <header class="game-header">
+            <div class="header-stat">
+                <span class="header-label">PONTOS</span>
+                <span id="hud-score" class="header-value">0</span>
+            </div>
+            <div class="header-stat">
+                <span class="header-label">RODADA</span>
+                <span id="hud-round" class="header-value">1/10</span>
+            </div>
+            <div class="header-stat streak-stat">
+                <span class="header-label">SEQUÊNCIA</span>
+                <span id="hud-streak" class="header-value">0 🔥</span>
+            </div>
+            <button class="btn-quit" onclick="quitGame()" title="Sair do Jogo">✖</button>
+        </header>
+
+        <!-- Corpo do jogo -->
+        <div class="game-body">
+            <!-- Câmera -->
+            <div class="camera-wrapper">
+                <div class="camera-container" id="camera-container">
+                    <video id="video" autoplay playsinline muted></video>
+                    <canvas id="overlay-canvas" class="overlay-canvas"></canvas>
+                    <canvas id="capture-canvas" style="display:none"></canvas>
+
+                    <!-- Overlay de predição ao vivo -->
+                    <div class="prediction-badge" id="prediction-badge">
+                        <span id="live-icon" class="live-icon">✋</span>
+                        <span id="live-label">Mostre sua mão</span>
+                        <span id="live-confidence" class="live-confidence"></span>
+                    </div>
+
+                    <!-- Indicador de estabilização -->
+                    <div class="stabilization-bar" id="stabilization-bar">
+                        <div class="stab-dot" id="stab-0"></div>
+                        <div class="stab-dot" id="stab-1"></div>
+                        <div class="stab-dot" id="stab-2"></div>
+                        <div class="stab-dot" id="stab-3"></div>
+                    </div>
+
+                    <!-- Loading da câmera -->
+                    <div class="camera-loading" id="camera-loading">
+                        <div class="spinner"></div>
+                        <span>Iniciando câmera...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Painel de desafio -->
+            <div class="challenge-panel">
+                <div class="challenge-card">
+                    <span class="challenge-label">FAÇA O SINAL DA LETRA</span>
+                    <span id="target-letter" class="target-letter">?</span>
+                </div>
+
+                <!-- Timer -->
+                <div class="timer-container">
+                    <div class="timer-track">
+                        <div id="timer-fill" class="timer-fill"></div>
+                    </div>
+                    <span id="timer-text" class="timer-text">30s</span>
+                </div>
+
+                <!-- Instrução -->
+                <div class="tip-card">
+                    <span class="tip-icon">💡</span>
+                    <span id="tip-text">Posicione sua mão na frente da câmera e faça o sinal. Mantenha firme por 2
+                        segundos.</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================== -->
+    <!--    OVERLAY DE FEEDBACK          -->
+    <!-- ============================== -->
+    <div id="feedback-overlay" class="feedback-overlay hidden">
+        <div id="feedback-card" class="feedback-card">
+            <span id="feedback-emoji" class="feedback-emoji">🎉</span>
+            <span id="feedback-title" class="feedback-title">ACERTOU!</span>
+            <span id="feedback-detail" class="feedback-detail"></span>
+            <div id="feedback-score-badge" class="feedback-score-badge">
+                <span id="feedback-score">+100</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================== -->
+    <!--     TELA 3 — FIM DE JOGO       -->
+    <!-- ============================== -->
+    <section id="screen-gameover" class="screen">
+        <div class="gameover-container">
+            <span class="gameover-emoji">🏆</span>
+            <h2 class="gameover-title">FIM DE JOGO!</h2>
+
+            <div class="final-score-container">
+                <span class="final-score-label">PONTUAÇÃO FINAL</span>
+                <span id="final-score" class="final-score">0</span>
+            </div>
+
+            <div class="final-stats">
+                <div class="final-stat">
+                    <span class="final-stat-value" id="stat-correct">0/10</span>
+                    <span class="final-stat-label">Acertos</span>
+                </div>
+                <div class="final-stat">
+                    <span class="final-stat-value" id="stat-streak">0</span>
+                    <span class="final-stat-label">Melhor Sequência</span>
+                </div>
+                <div class="final-stat">
+                    <span class="final-stat-value" id="stat-accuracy">0%</span>
+                    <span class="final-stat-label">Precisão</span>
+                </div>
+            </div>
+
+            <div class="save-score-form" id="save-score-form">
+                <input type="text" id="player-name" class="input-name" placeholder="Seu nome (máx 15)" maxlength="15" />
+                <button class="btn-primary" onclick="saveScore()">
+                    <span class="btn-icon">💾</span> SALVAR E VER RANKING
+                </button>
+            </div>
+
+            <button class="btn-secondary" onclick="restartGame()" style="margin-top: 16px;">
+                <span class="btn-icon">🔄</span> JOGAR DE NOVO (SEM SALVAR)
+            </button>
+        </div>
+    </section>
+
+    <!-- ============================== -->
+    <!--    TELA 4 — LEADERBOARD         -->
+    <!-- ============================== -->
+    <section id="screen-leaderboard" class="screen">
+        <div class="leaderboard-container">
+            <h2 class="leaderboard-title">RANKING GLOBAL</h2>
+            
+            <div class="leaderboard-list" id="leaderboard-list">
+                <!-- Scores injected via JS -->
+                <div class="spinner"></div>
+            </div>
+
+            <button class="btn-primary" onclick="restartGame()">
+                <span class="btn-icon">🏠</span> VOLTAR AO MENU
+            </button>
+        </div>
+    </section>
+
+    <!-- ============================== -->
+    <!--    OVERLAY DE CONEXÃO           -->
+    <!-- ============================== -->
+    <div id="connection-overlay" class="connection-overlay hidden">
+        <div class="connection-card">
+            <div class="spinner"></div>
+            <span>Conectando ao servidor...</span>
+        </div>
+    </div>
+
+    <!-- Confetti (CDN leve) -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="/static/app.js?v=9"></script>
+</body>
+
+</html>

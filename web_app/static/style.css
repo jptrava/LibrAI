@@ -15,6 +15,7 @@
     --accent: #00d4ff;
     --accent-dim: #0099bb;
     --accent-glow: rgba(0, 212, 255, 0.35);
+    --learning-gradient: linear-gradient(135deg, var(--accent-dim) 0%, var(--accent) 100%);
     --success: #00ff88;
     --success-glow: rgba(0, 255, 136, 0.3);
     --error: #ff4757;
@@ -188,13 +189,16 @@ body::before {
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    padding: 16px 48px;
+    width: 300px;
+    min-height: 54px;
+    justify-content: center;
+    padding: 16px 24px;
     font-size: 1.1rem;
     font-weight: 800;
     font-family: var(--font);
     letter-spacing: 2px;
     color: #fff;
-    background: linear-gradient(135deg, var(--accent-dim) 0%, var(--accent) 100%);
+    background: var(--learning-gradient);
     border: none;
     border-radius: 60px;
     cursor: pointer;
@@ -483,12 +487,22 @@ body::before {
 }
 
 .target-letter {
-    font-size: clamp(5rem, 12vw, 9rem);
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
     font-weight: 900;
     color: var(--accent);
     text-shadow: 0 0 40px var(--accent-glow), 0 0 80px rgba(0, 212, 255, 0.15);
     line-height: 1;
-    animation: letterPulse 2.5s ease-in-out infinite;
+}
+
+.sign-reference {
+    display: block;
+    width: min(100%, 260px);
+    aspect-ratio: 1;
+    object-fit: cover;
+    border: 2px solid var(--accent);
+    border-radius: var(--radius-sm);
+    box-shadow: 0 0 28px var(--accent-glow);
+    background: var(--bg-card-solid);
 }
 
 @keyframes letterPulse {
@@ -827,7 +841,7 @@ body::before {
     }
 
     .target-letter {
-        font-size: 5rem;
+        font-size: 3rem;
     }
 
     .challenge-card {
@@ -863,7 +877,7 @@ body::before {
     }
 
     .target-letter {
-        font-size: 4rem;
+        font-size: 2.5rem;
     }
 
     .menu-title {
@@ -912,21 +926,26 @@ body::before {
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    padding: 12px 32px;
-    font-size: 0.9rem;
-    font-weight: 700;
+    width: 300px;
+    min-height: 54px;
+    justify-content: center;
+    padding: 16px 24px;
+    font-size: 1.1rem;
+    font-weight: 800;
     font-family: var(--font);
-    color: var(--text-muted);
-    background: transparent;
-    border: 1px solid var(--border-card);
+    color: #fff;
+    background: var(--learning-gradient);
+    border: 1px solid var(--accent);
     border-radius: 60px;
     cursor: pointer;
     transition: var(--transition);
+    box-shadow: 0 4px 25px var(--accent-glow);
 }
 
 .btn-secondary:hover {
-    color: var(--text);
-    background: rgba(255, 255, 255, 0.05);
+    color: #fff;
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 8px 40px var(--accent-glow);
 }
 
 .leaderboard-container {
@@ -996,4 +1015,74 @@ body::before {
     font-weight: 900;
     font-size: 1.2rem;
     color: var(--accent);
+}
+
+.mode-tabs {
+    display: flex;
+    gap: 6px;
+    margin-right: auto;
+}
+
+.mode-tab {
+    border: 1px solid var(--border-card);
+    border-radius: 999px;
+    padding: 9px 14px;
+    background: transparent;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    cursor: pointer;
+}
+
+.mode-tab.active {
+    color: #fff;
+    background: var(--learning-gradient);
+    border-color: var(--accent);
+    box-shadow: 0 4px 18px var(--accent-glow);
+}
+
+.learning-panel,
+.challenge-mode-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.learning-select-label {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+.learning-select {
+    width: 100%;
+    max-width: 260px;
+    padding: 10px 12px;
+    border: 1px solid var(--border-card);
+    border-radius: var(--radius-sm);
+    background: var(--bg-card-solid);
+    color: var(--text);
+    font: inherit;
+    font-weight: 700;
+}
+
+.learning-progress {
+    color: var(--accent);
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.learning-success {
+    color: var(--success);
+    border-color: var(--success);
+}
+
+.mode-tab {
+    min-width: 150px;
+    min-height: 42px;
 }

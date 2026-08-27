@@ -16,7 +16,8 @@ let frameInterval = null;
 let timerInterval = null;
 let timeLimit = 30;
 let timeLeft = 30;
-let gameState = "menu"; // menu | playing | feedback | gameover
+let gameState = "menu"; // menu | learning | playing | feedback | gameover
+let currentMode = "learning";
 
 // ============================================================
 // 2. REFERÊNCIAS DOM
@@ -33,6 +34,8 @@ const hud = {
     score: $("hud-score"),
     round: $("hud-round"),
     streak: $("hud-streak"),
+    roundStat: $("hud-round-stat"),
+    streakStat: $("hud-streak-stat"),
 };
 
 const cam = {
@@ -48,9 +51,21 @@ const cam = {
 
 const challenge = {
     targetLetter: $("target-letter"),
+    signReference: $("sign-reference"),
     timerFill: $("timer-fill"),
     timerText: $("timer-text"),
     tipText: $("tip-text"),
+};
+
+const learning = {
+    learningPanel: $("learning-panel"),
+    target: $("learning-target"),
+    reference: $("learning-reference"),
+    progress: $("learning-progress"),
+    status: $("learning-status"),
+    challengePanel: $("challenge-panel-content"),
+    learningTab: $("tab-learning"),
+    challengeTab: $("tab-challenge"),
 };
 
 const feedback = {
@@ -171,7 +186,7 @@ function startSendingFrames() {
     if (frameInterval) clearInterval(frameInterval);
 
     frameInterval = setInterval(() => {
-        if (gameState !== "playing" || !videoEl || videoEl.readyState < 2) return;
+        if ((gameState !== "playing" && gameState !== "learning") || !videoEl || videoEl.readyState < 2) return;
 
         captureCanvas.width = videoEl.videoWidth;
         captureCanvas.height = videoEl.videoHeight;
@@ -233,6 +248,9 @@ function updateTimerUI() {
 // ============================================================
 function handleServerMessage(msg) {
     switch (msg.type) {
+        case "learning_ready":
+            onLearningReady(msg);
+            break;
         case "challenge":
             onChallenge(msg);
             break;
@@ -242,9 +260,37 @@ function handleServerMessage(msg) {
         case "result":
             onResult(msg);
             break;
+        case "learning_result":
+            onLearningResult(msg);
+            break;
         case "game_over":
             onGameOver(msg);
             break;
+    }
+}
+
+function updateLearningReference(letter) {
+    learning.reference.src = `/static/images/signs/${letter}.png`;
+    learning.reference.alt = `Exemplo do sinal da letra ${letter}`;
+}
+
+function onLearningReady(msg) {
+    gameState = "learning";
+    updateLearningReference(msg.target);
+    learning.progress.textContent = "0/3 acertos estáveis";
+    learning.status.textContent = "Imite a posição da imagem até completar 3 acertos.";
+    startSendingFrames();
+}
+
+function onLearningResult(msg) {
+    if (msg.mastered) {
+        learning.progress.textContent = "Sinal dominado!";
+        learning.status.textContent = `Você acertou a letra ${msg.target} 3 vezes com estabilidade. Desafio desbloqueado.`;
+        learning.status.classList.add("learning-success");
+        stopSendingFrames();
+    } else {
+        learning.progress.textContent = `${msg.progress}/3 acertos estáveis`;
+        learning.status.textContent = "Bom! Continue imitando a posição da imagem.";
     }
 }
 
@@ -253,6 +299,8 @@ function onChallenge(msg) {
     gameState = "playing";
 
     challenge.targetLetter.textContent = msg.target;
+    challenge.signReference.src = `/static/images/signs/${msg.target}.png`;
+    challenge.signReference.alt = `Exemplo do sinal da letra ${msg.target}`;
     hud.score.textContent = msg.score;
     hud.round.textContent = `${msg.round}/${msg.total_rounds}`;
     hud.streak.textContent = `${msg.streak} 🔥`;
@@ -267,8 +315,7 @@ function onChallenge(msg) {
     cam.stabDots.forEach((d) => d.classList.remove("filled"));
 
     // Reset tip
-    challenge.tipText.textContent =
-        "Posicione sua mão na frente da câmera e faça o sinal. Mantenha firme por 2 segundos.";
+    challenge.tipText.textContent = "Imite a posição mostrada na imagem.";
 
     startTimer(msg.time_limit);
     startSendingFrames();
@@ -276,7 +323,7 @@ function onChallenge(msg) {
 
 // ----- Prediction (ao vivo) -----
 function onPrediction(msg) {
-    if (gameState !== "playing") return;
+    if (gameState !== "playing" && gameState !== "learning") return;
 
     // Limpa o canvas de overlay
     if (overlayCtx) {
@@ -415,8 +462,20 @@ function onGameOver(msg) {
 // ============================================================
 // 9. CONTROLE DO JOGO
 // ============================================================
+function stopSession() {
+    stopSendingFrames();
+    stopTimer();
+    if (ws) {
+        ws.close();
+        ws = null;
+    }
+    stopCamera();
+    gameState = "menu";
+}
+
 async function startGame() {
     showScreen("game");
+    stopSession();
 
     try {
         // Mostra loading de conexão
@@ -427,8 +486,8 @@ async function startGame() {
 
         connectionOverlay.classList.add("hidden");
 
-        // Começa o jogo
-        send({ type: "start" });
+        currentMode = "challenge";
+        switchMode("challenge");
     } catch (err) {
         console.error("Erro ao iniciar:", err);
         connectionOverlay.innerHTML = `
@@ -443,12 +502,53 @@ async function startGame() {
     }
 }
 
-function restartGame() {
-    // Fecha WebSocket anterior
-    if (ws) {
-        ws.close();
-        ws = null;
+async function startLearning() {
+    showScreen("game");
+    stopSession();
+    currentMode = "learning";
+    switchMode("learning");
+
+    try {
+        connectionOverlay.classList.remove("hidden");
+        await startCamera();
+        await connectWebSocket();
+        connectionOverlay.classList.add("hidden");
+        send({ type: "learning_start", target: learning.target.value });
+    } catch (err) {
+        console.error("Erro ao iniciar aprendizado:", err);
+        connectionOverlay.innerHTML = `<div class="connection-card"><span style="font-size:2rem">❌</span><span>Erro ao conectar</span><span style="font-size:0.8rem; color:var(--text-dim)">${err.message || "Verifique se o servidor está rodando"}</span><button class="btn-primary" style="margin-top:16px; padding:12px 32px; font-size:0.9rem" onclick="location.reload()">Tentar de novo</button></div>`;
+        connectionOverlay.classList.remove("hidden");
     }
+}
+
+function selectLearningTarget() {
+    const target = learning.target.value;
+    updateLearningReference(target);
+    learning.progress.textContent = "0/3 acertos estáveis";
+    learning.status.textContent = "Imite a posição da imagem até completar 3 acertos.";
+    learning.status.classList.remove("learning-success");
+    if (ws && ws.readyState === WebSocket.OPEN) {
+        send({ type: "learning_start", target });
+    }
+}
+
+function switchMode(mode) {
+    currentMode = mode;
+    learning.learningPanel.classList.toggle("hidden", mode !== "learning");
+    learning.challengePanel.classList.toggle("hidden", mode !== "challenge");
+    hud.roundStat.classList.toggle("hidden", mode === "learning");
+    hud.streakStat.classList.toggle("hidden", mode === "learning");
+    learning.learningTab.classList.toggle("active", mode === "learning");
+    learning.challengeTab.classList.toggle("active", mode === "challenge");
+    if (mode === "learning" && ws && ws.readyState === WebSocket.OPEN) {
+        send({ type: "learning_start", target: learning.target.value });
+    } else if (mode === "challenge" && ws && ws.readyState === WebSocket.OPEN) {
+        send({ type: "start" });
+    }
+}
+
+function restartGame() {
+    stopSession();
     showScreen("menu");
 }
 
@@ -525,13 +625,7 @@ function stopCamera() {
 
 function quitGame() {
     // Send a message to the backend to end the game early, or simply transition to menu
-    if (ws) {
-        ws.close();
-        ws = null;
-    }
-    stopSendingFrames();
-    stopTimer();
-    stopCamera();
+        stopSession();
     showScreen("menu");
 }
 

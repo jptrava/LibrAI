@@ -75,7 +75,7 @@ camera_title = ctk.CTkLabel(camera_header, text="SENSOR RGB", font=ctk.CTkFont(s
 camera_title.pack(side="left")
 
 # Indicador de Background Masking (Visual)
-masking_badge = ctk.CTkLabel(camera_header, text="SKELETON MASK ATIVO (AI)", font=ctk.CTkFont(size=10, weight="bold"), fg_color="#301A5E", text_color="#B685FF", corner_radius=5)
+masking_badge = ctk.CTkLabel(camera_header, text="ROI ORIGINAL (ALINHADA AO TREINO)", font=ctk.CTkFont(size=10, weight="bold"), fg_color="#123C4A", text_color="#7DE8FF", corner_radius=5)
 masking_badge.pack(side="right", ipadx=5, ipady=2)
 
 video_label = ctk.CTkLabel(camera_card, text="", fg_color="transparent", corner_radius=10)
@@ -117,7 +117,7 @@ log_text = ctk.CTkLabel(log_card, text="[EDGE AI] Aguardando input manual no sen
 log_text.pack(anchor="w", padx=20)
 
 # ==========================================
-# 4. MOTOR DE INFERÊNCIA COM SKELETON MASK
+# 4. MOTOR DE INFERÊNCIA
 # ==========================================
 def update_frame():
     success, frame = cap.read()
@@ -136,33 +136,6 @@ def update_frame():
         if results.multi_hand_landmarks:
             for hand_landmarks in results.multi_hand_landmarks:
                 
-                # ----------------------------------------------------
-                # ISOLAMENTO CIRÚRGICO DE FUNDO (MÁSCARA DE ESQUELETO)
-                # ----------------------------------------------------
-                mask = np.zeros((h, w), dtype=np.uint8)
-                espessura_dedo = 55 
-                
-                for connection in mp_hands.HAND_CONNECTIONS:
-                    pt1_idx, pt2_idx = connection
-                    lm1 = hand_landmarks.landmark[pt1_idx]
-                    lm2 = hand_landmarks.landmark[pt2_idx]
-                    
-                    p1 = (int(lm1.x * w), int(lm1.y * h))
-                    p2 = (int(lm2.x * w), int(lm2.y * h))
-                    
-                    cv2.line(mask, p1, p2, 255, thickness=espessura_dedo)
-                
-                for lm in hand_landmarks.landmark:
-                    p = (int(lm.x * w), int(lm.y * h))
-                    cv2.circle(mask, p, radius=int(espessura_dedo/2), color=255, thickness=-1)
-                
-                mask = cv2.GaussianBlur(mask, (15, 15), 0)
-                _, mask = cv2.threshold(mask, 127, 255, cv2.THRESH_BINARY)
-                
-                # CORREÇÃO: Aplica a máscara em uma CÓPIA para a IA, mantendo o fundo na tela
-                frame_masked = cv2.bitwise_and(frame_rgb, frame_rgb, mask=mask)
-                # ----------------------------------------------------
-
                 # Extração da ROI (Bounding Box)
                 x_max, y_max = 0, 0
                 x_min, y_min = w, h
@@ -182,8 +155,8 @@ def update_frame():
                 # Desenha o quadrado em torno da mão no frame que o usuário vai ver
                 cv2.rectangle(frame_rgb, (x_min, y_min), (x_max, y_max), (0, 210, 255), 2)
                 
-                # Extrai a ROI usando o frame com a máscara aplicada (fundo preto para a IA)
-                roi = frame_masked[y_min:y_max, x_min:x_max]
+                # O treino usa a ROI original, sem máscara de esqueleto.
+                roi = frame_rgb[y_min:y_max, x_min:x_max]
                 
                 if roi.size > 0:
                     try:

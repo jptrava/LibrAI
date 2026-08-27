@@ -227,9 +227,41 @@ class GameSession:
         self.predictions_window: list[str] = []
         self.confirmed = False
         self.round_start_time = 0.0
+        self.learning_target = None
+        self.learning_streak = 0
+
+    def start_learning(self, target: str) -> dict:
+        if target not in AVAILABLE_LETTERS:
+            target = AVAILABLE_LETTERS[0]
+        self.learning_target = target
+        self.learning_streak = 0
+        self.predictions_window.clear()
+        return {"type": "learning_ready", "target": target}
+
+    def add_learning_prediction(self, label: str) -> tuple[dict | None, int]:
+        if label is None or self.learning_target is None:
+            return None, 0
+        self.predictions_window.append(label)
+        if len(self.predictions_window) > self.WINDOW_SIZE:
+            self.predictions_window = self.predictions_window[-self.WINDOW_SIZE:]
+        counts = Counter(self.predictions_window)
+        best_letter, best_count = counts.most_common(1)[0]
+        if best_count >= self.CONFIRM_THRESHOLD:
+            self.predictions_window.clear()
+            self.learning_streak = self.learning_streak + 1 if best_letter == self.learning_target else 0
+            return {
+                "type": "learning_result",
+                "target": self.learning_target,
+                "detected": best_letter,
+                "progress": self.learning_streak,
+                "mastered": self.learning_streak >= 3,
+            }, best_count
+        return None, best_count
 
     # ---------- desafio ----------
     def new_challenge(self) -> dict:
+        self.learning_target = None
+        self.learning_streak = 0
         self.round += 1
         self.current_target = random.choice(AVAILABLE_LETTERS)
         self.predictions_window.clear()
@@ -322,6 +354,9 @@ async def websocket_endpoint(websocket: WebSocket):
                 challenge = session.new_challenge()
                 await websocket.send_json(challenge)
 
+            elif msg["type"] == "learning_start":
+                await websocket.send_json(session.start_learning(msg.get("target", "A")))
+
             elif msg["type"] == "next":
                 if session.round >= session.total_rounds:
                     await websocket.send_json(
@@ -357,9 +392,10 @@ async def websocket_endpoint(websocket: WebSocket):
                 stabilization = 0
 
                 if result.get("label"):
-                    game_result, stabilization = session.add_prediction(
-                        result["label"]
-                    )
+                    if session.learning_target is not None and msg.get("type") == "frame":
+                        game_result, stabilization = session.add_learning_prediction(result["label"])
+                    else:
+                        game_result, stabilization = session.add_prediction(result["label"])
 
                 await websocket.send_json(
                     {

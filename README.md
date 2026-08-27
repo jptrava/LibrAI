@@ -24,13 +24,13 @@ letras, recebe uma pontuação e acompanha seu progresso.
 - Limite de confiança de 75% para aceitar uma previsão.
 - Geração de `class_labels.json` durante o treinamento.
 - Checkpoint do melhor treinamento em `best_handtracker_mobilenetv2.h5`.
+- Interface web com abas de aprendizado supervisionado e desafio.
+- Imagem de referência por letra selecionada a partir do dataset.
+- Aprendizado supervisionado com 3 acertos estáveis para indicar domínio.
 
 ### Ainda não implementado
 
-- Frontend web e backend HTTP.
 - Banco de dados e cadastro de usuários.
-- Modo de treinamento com desafios e níveis.
-- Estabilização temporal das previsões.
 - Registro de tentativas, pontuação e evolução.
 - Autenticação, autorização e deploy.
 

@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap"
         rel="stylesheet" />
-    <link rel="stylesheet" href="/static/style.css?v=9" />
+    <link rel="stylesheet" href="/static/style.css?v=10" />
 </head>
 
 <body>
@@ -39,9 +39,12 @@
                     <span>Pontuação e ranking</span>
                 </div>
             </div>
+            <button id="btn-start" class="btn-primary" onclick="startLearning()">
+                <span class="btn-icon"></span> APRENDER
+            </button>
 
-            <button id="btn-start" class="btn-primary" onclick="startGame()">
-                <span class="btn-icon">🤟</span> JOGAR
+            <button class="btn-secondary" onclick="startGame()" style="margin-top: 12px; width: 100%; justify-content: center; max-width: 300px; margin-left: auto; margin-right: auto;">
+                <span class="btn-icon">🎯</span> IR PARA O DESAFIO
             </button>
 
             <button class="btn-secondary" onclick="showLeaderboard()" style="margin-top: 12px; width: 100%; justify-content: center; max-width: 300px; margin-left: auto; margin-right: auto;">
@@ -58,15 +61,19 @@
     <section id="screen-game" class="screen">
         <!-- Header com stats -->
         <header class="game-header">
+            <div class="mode-tabs" role="tablist" aria-label="Modo da atividade">
+                <button id="tab-learning" class="mode-tab active" onclick="switchMode('learning')">APRENDIZADO</button>
+                <button id="tab-challenge" class="mode-tab" onclick="switchMode('challenge')">DESAFIO</button>
+            </div>
             <div class="header-stat">
                 <span class="header-label">PONTOS</span>
                 <span id="hud-score" class="header-value">0</span>
             </div>
-            <div class="header-stat">
+            <div id="hud-round-stat" class="header-stat">
                 <span class="header-label">RODADA</span>
                 <span id="hud-round" class="header-value">1/10</span>
             </div>
-            <div class="header-stat streak-stat">
+            <div id="hud-streak-stat" class="header-stat streak-stat">
                 <span class="header-label">SEQUÊNCIA</span>
                 <span id="hud-streak" class="header-value">0 🔥</span>
             </div>
@@ -107,9 +114,30 @@
 
             <!-- Painel de desafio -->
             <div class="challenge-panel">
+                <div id="learning-panel" class="learning-panel">
+                    <div class="challenge-card">
+                        <span class="challenge-label">PRATIQUE ESTE SINAL</span>
+                        <label class="learning-select-label" for="learning-target">Escolha uma letra</label>
+                        <select id="learning-target" class="learning-select" onchange="selectLearningTarget()">
+                            <option>A</option><option>B</option><option>C</option><option>D</option>
+                            <option>E</option><option>F</option><option>G</option><option>I</option>
+                            <option>L</option><option>M</option><option>N</option><option>O</option>
+                            <option>P</option><option>Q</option><option>R</option><option>S</option>
+                            <option>T</option><option>U</option><option>V</option><option>W</option><option>Y</option>
+                        </select>
+                        <img id="learning-reference" class="sign-reference" src="/static/images/signs/A.png"
+                            alt="Exemplo do sinal da letra A">
+                        <span id="learning-progress" class="learning-progress">0/3 acertos estáveis</span>
+                    </div>
+                    <div id="learning-status" class="tip-card">Imite a posição da imagem até completar 3 acertos.</div>
+                </div>
+
+                <div id="challenge-panel-content" class="challenge-mode-panel hidden">
                 <div class="challenge-card">
-                    <span class="challenge-label">FAÇA O SINAL DA LETRA</span>
-                    <span id="target-letter" class="target-letter">?</span>
+                    <span class="challenge-label">IMITE O SINAL</span>
+                    <img id="sign-reference" class="sign-reference" src="/static/images/signs/A.png"
+                        alt="Exemplo do sinal da letra A">
+                    <span id="target-letter" class="target-letter">A</span>
                 </div>
 
                 <!-- Timer -->
@@ -120,11 +148,10 @@
                     <span id="timer-text" class="timer-text">30s</span>
                 </div>
 
-                <!-- Instrução -->
+                <!-- Instrução curta -->
                 <div class="tip-card">
-                    <span class="tip-icon">💡</span>
-                    <span id="tip-text">Posicione sua mão na frente da câmera e faça o sinal. Mantenha firme por 2
-                        segundos.</span>
+                    <span id="tip-text">Imite a posição mostrada na imagem.</span>
+                </div>
                 </div>
             </div>
         </div>
@@ -215,7 +242,7 @@
 
     <!-- Confetti (CDN leve) -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-    <script src="/static/app.js?v=9"></script>
+    <script src="/static/app.js?v=13"></script>
 </body>
 
 </html>

@@ -26,6 +26,5 @@ scores.db
 # Datasets processados (muito grandes para GitHub)
 landmarks_dataset.csv
 
-# Modelos treinados (regeneráveis via train_landmarks.py)
-landmark_model.pkl
+# Modelos CNN legados (muito grandes, ~34MB)
 *.h5

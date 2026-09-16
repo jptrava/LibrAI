@@ -284,13 +284,23 @@ function onLearningReady(msg) {
 
 function onLearningResult(msg) {
     if (msg.mastered) {
-        learning.progress.textContent = "Sinal dominado!";
-        learning.status.textContent = `Você acertou a letra ${msg.target} 3 vezes com estabilidade. Desafio desbloqueado.`;
+        learning.progress.textContent = "✨ Sinal dominado!";
+        learning.progress.classList.add("complete");
+        learning.status.innerHTML = `<span class="tip-icon">🎉</span><span>Parabéns! Você dominou o sinal da letra <strong>${msg.target}</strong> com estabilidade!</span>`;
         learning.status.classList.add("learning-success");
+        if (typeof confetti === "function") {
+            confetti({
+                particleCount: 60,
+                spread: 60,
+                origin: { y: 0.7 },
+                colors: ["#00f5a0", "#00f2fe", "#ffffff"]
+            });
+        }
         stopSendingFrames();
     } else {
         learning.progress.textContent = `${msg.progress}/3 acertos estáveis`;
-        learning.status.textContent = "Bom! Continue imitando a posição da imagem.";
+        learning.progress.classList.remove("complete");
+        learning.status.innerHTML = `<span class="tip-icon">💡</span><span>Mantenha a mão firme imitando o sinal da imagem (${msg.progress}/3).</span>`;
     }
 }
 
@@ -532,11 +542,33 @@ async function startLearning() {
     }
 }
 
+function pickLetterChip(letter) {
+    if (learning.target) {
+        learning.target.value = letter;
+    }
+    syncLetterChips(letter);
+    selectLearningTarget();
+}
+
+function syncLetterChips(activeLetter) {
+    const chips = document.querySelectorAll(".letter-chip");
+    chips.forEach((chip) => {
+        if (chip.textContent.trim() === activeLetter) {
+            chip.classList.add("active");
+            chip.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+        } else {
+            chip.classList.remove("active");
+        }
+    });
+}
+
 function selectLearningTarget() {
-    const target = learning.target.value;
+    const target = learning.target ? learning.target.value : "A";
+    syncLetterChips(target);
     updateLearningReference(target);
     learning.progress.textContent = "0/3 acertos estáveis";
-    learning.status.textContent = "Imite a posição da imagem até completar 3 acertos.";
+    learning.progress.classList.remove("complete");
+    learning.status.innerHTML = `<span class="tip-icon">💡</span><span>Imite a posição da imagem até completar 3 acertos estáveis.</span>`;
     learning.status.classList.remove("learning-success");
     if (ws && ws.readyState === WebSocket.OPEN) {
         send({ type: "learning_start", target });
@@ -646,7 +678,7 @@ function quitGame() {
 }
 
 // ============================================================
-// 10. DESENHO DE LANDMARKS
+// 10. DESENHO DE LANDMARKS (NEON GLOW CYBER HUD)
 // ============================================================
 const HAND_CONNECTIONS = [
     [0, 1], [1, 2], [2, 3], [3, 4],       // Thumb
@@ -656,16 +688,22 @@ const HAND_CONNECTIONS = [
     [13, 17], [0, 17], [17, 18], [18, 19], [19, 20] // Pinky
 ];
 
+const FINGERTIPS = [4, 8, 12, 16, 20];
+
 function drawHandLandmarks(ctx, w, h, landmarks) {
     ctx.clearRect(0, 0, w, h);
+    if (!landmarks || landmarks.length === 0) return;
+
     ctx.save();
 
-    // As the video is mirrored (scaleX(-1)), we must mirror the coordinates
-    // MediaPipe normalizes from 0 to 1
+    // 1. Conexões com Neon Glow
+    ctx.shadowBlur = 14;
+    ctx.shadowColor = "rgba(0, 242, 254, 0.95)";
+    ctx.strokeStyle = "rgba(0, 242, 254, 0.85)";
+    ctx.lineWidth = 3.5;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
 
-    // Draw connections
-    ctx.strokeStyle = "rgba(0, 212, 255, 0.7)";
-    ctx.lineWidth = 4;
     ctx.beginPath();
     for (let i = 0; i < HAND_CONNECTIONS.length; i++) {
         const [start, end] = HAND_CONNECTIONS[i];
@@ -680,18 +718,45 @@ function drawHandLandmarks(ctx, w, h, landmarks) {
     }
     ctx.stroke();
 
-    // Draw landmarks
-    ctx.fillStyle = "#00ff88";
+    // 2. Nós e Articulações (Landmarks)
     for (let i = 0; i < landmarks.length; i++) {
         const x = landmarks[i].x * w;
         const y = landmarks[i].y * h;
-        ctx.beginPath();
-        ctx.arc(x, y, 6, 0, 2 * Math.PI);
-        ctx.fill();
-        ctx.strokeStyle = "white";
-        ctx.lineWidth = 2;
-        ctx.stroke();
+        const isTip = FINGERTIPS.includes(i);
+
+        if (isTip) {
+            // Pontas dos dedos: anel pulsante esmeralda com ponto branco
+            ctx.shadowBlur = 16;
+            ctx.shadowColor = "#00f5a0";
+            ctx.fillStyle = "#00f5a0";
+            ctx.beginPath();
+            ctx.arc(x, y, 7, 0, 2 * Math.PI);
+            ctx.fill();
+
+            ctx.shadowBlur = 4;
+            ctx.shadowColor = "#ffffff";
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.arc(x, y, 3.5, 0, 2 * Math.PI);
+            ctx.fill();
+        } else {
+            // Articulações normais: nó ciano com centro branco
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = "rgba(0, 242, 254, 0.85)";
+            ctx.fillStyle = "#00f2fe";
+            ctx.beginPath();
+            ctx.arc(x, y, 5, 0, 2 * Math.PI);
+            ctx.fill();
+
+            ctx.shadowBlur = 3;
+            ctx.shadowColor = "#ffffff";
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.arc(x, y, 2.5, 0, 2 * Math.PI);
+            ctx.fill();
+        }
     }
+
     ctx.restore();
 }
 

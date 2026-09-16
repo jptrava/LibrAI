@@ -1,13 +1,563 @@
-/* Estilos exclusivos do menu inicial */
-.menu-container {
-    gap: 0;
+/* ============================================================
+   HANDTRACKER / LibrAI WEB — Menu & Landing Page Layout Profissional
+   Layout em Split de 2 Colunas + Seção Detalhada com Scroll
+   ============================================================ */
+
+.landing-layout {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 60px;
+    width: 100%;
+    max-width: 1300px;
+    margin: auto;
+    padding: 48px 40px;
+    min-height: 100vh;
+    box-sizing: border-box;
 }
 
-.menu-container .btn-primary,
-.menu-container .btn-secondary {
+/* ---------- Coluna Esquerda: Hero & Ações ---------- */
+.hero-column {
+    flex: 1;
+    max-width: 540px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    text-align: left;
+    position: relative;
+    z-index: 2;
+}
+
+.hero-column .tech-pill {
+    margin-bottom: 18px;
+}
+
+.hero-column .menu-title {
+    text-align: left;
+    margin-bottom: 14px;
+    font-size: clamp(3.2rem, 7vw, 5rem);
+    letter-spacing: 2px;
+}
+
+.hero-column .menu-subtitle {
+    text-align: left;
+    margin-bottom: 30px;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+}
+
+.hero-column .menu-actions-group {
+    width: 100%;
+    max-width: 340px;
+    align-items: stretch;
+    margin-bottom: 22px;
+    gap: 12px;
+}
+
+/* Badge de Status do Sistema ao Vivo */
+.system-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    background: rgba(0, 245, 160, 0.06);
+    border: 1px solid rgba(0, 245, 160, 0.25);
+    border-radius: var(--radius-full);
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    backdrop-filter: blur(12px);
+    margin-bottom: 12px;
+}
+
+.system-status-badge strong {
+    color: var(--success);
+}
+
+.status-live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--success);
+    box-shadow: 0 0 10px var(--success);
+    animation: blinkDot 1.8s infinite;
+}
+
+.hero-column .menu-hint {
+    margin-top: 4px;
+    text-align: left;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+}
+
+/* Indicador de Scroll */
+.scroll-indicator-wrap {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    padding: 16px 0 24px;
+    z-index: 2;
+}
+
+.scroll-indicator {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-secondary);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: var(--transition-smooth);
+    padding: 8px 16px;
+    border-radius: var(--radius-full);
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid var(--border-subtle);
+    backdrop-filter: blur(12px);
+}
+
+.scroll-indicator:hover {
+    color: var(--accent);
+    border-color: var(--border-glow);
+    transform: translateY(3px);
+}
+
+.scroll-arrow {
+    font-size: 1.1rem;
+    animation: bounceDown 1.8s infinite;
+}
+
+@keyframes bounceDown {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(5px); }
+}
+
+/* ---------- Coluna Direita: Cards Informativos Balanceados ---------- */
+.info-column {
+    flex: 1.1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 18px;
+    max-width: 580px;
+    width: 100%;
+    position: relative;
+    z-index: 2;
+}
+
+.info-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 22px 24px;
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    transition: var(--transition-smooth);
+}
+
+.info-card:hover {
+    border-color: rgba(0, 242, 254, 0.35);
+    box-shadow: 0 20px 48px rgba(0, 242, 254, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transform: translateY(-2px);
+}
+
+.info-card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.info-card-icon {
+    font-size: 1.35rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-md);
+    background: rgba(0, 242, 254, 0.1);
+    border: 1px solid rgba(0, 242, 254, 0.25);
+    color: var(--accent);
     flex-shrink: 0;
 }
 
-.menu-features {
+.info-card-title {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    letter-spacing: 0.5px;
+}
+
+.info-card-subtitle {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    letter-spacing: 0.5px;
+}
+
+/* Etapas do Pipeline */
+.pipeline-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.pipeline-step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 12px;
+    border-radius: var(--radius-md);
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    transition: var(--transition-fast);
+}
+
+.pipeline-step:hover {
+    background: rgba(0, 242, 254, 0.05);
+    border-color: rgba(0, 242, 254, 0.2);
+}
+
+.step-num {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: var(--accent-gradient);
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 900;
+    flex-shrink: 0;
+    box-shadow: 0 0 10px rgba(0, 114, 255, 0.4);
+}
+
+.step-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.step-body strong {
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--text-primary);
+}
+
+.step-body span {
+    font-size: 0.76rem;
+    color: var(--text-secondary);
+    line-height: 1.35;
+}
+
+/* Grid de Tags de Tecnologias */
+.tech-tags-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 9px;
+}
+
+.tech-tag {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    transition: var(--transition-fast);
+}
+
+.tech-tag:hover {
+    border-color: var(--accent);
+    background: rgba(0, 242, 254, 0.08);
+    transform: translateX(3px);
+}
+
+.tech-tag-icon {
+    font-size: 1.05rem;
+}
+
+/* Grid de Métricas Compacto */
+.stats-mini-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    text-align: center;
+}
+
+.mini-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 10px 4px;
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+}
+
+.mini-stat-val {
+    font-size: 1.35rem;
+    font-weight: 900;
+    background: var(--cyber-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1;
+}
+
+.mini-stat-lbl {
+    font-size: 0.62rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+/* ============================================================
+   SEÇÃO DETALHADA COM SCROLL (DOCUMENTAÇÃO DO PROJETO)
+   ============================================================ */
+.details-section {
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 60px 40px 100px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 56px;
+    position: relative;
+    z-index: 2;
+}
+
+.details-header {
+    text-align: center;
+    max-width: 820px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+
+.details-title {
+    font-size: clamp(2.2rem, 5vw, 3.2rem);
+    font-weight: 900;
+    letter-spacing: 1px;
+    line-height: 1.15;
+}
+
+.details-title .accent {
+    background: linear-gradient(135deg, #00f2fe 0%, #00f5a0 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.details-subtitle {
+    font-size: 1.05rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    font-weight: 400;
+}
+
+/* Grid de 3 Pilares Principais */
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+}
+
+.detail-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 32px 26px;
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    transition: var(--transition-smooth);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    position: relative;
+}
+
+.detail-card:hover {
+    border-color: rgba(0, 242, 254, 0.4);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 50px rgba(0, 242, 254, 0.12);
+}
+
+.detail-icon-wrap {
+    width: 52px;
+    height: 52px;
+    border-radius: var(--radius-md);
+    background: rgba(0, 242, 254, 0.1);
+    border: 1px solid rgba(0, 242, 254, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    color: var(--accent);
+}
+
+.detail-card-title {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--text-primary);
+}
+
+.detail-card-desc {
+    font-size: 0.92rem;
+    color: var(--text-secondary);
+    line-height: 1.65;
+}
+
+.detail-highlight {
+    color: var(--accent);
+    font-weight: 700;
+}
+
+/* Banner de Arquitetura em Fluxo */
+.flow-banner {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.85) 0%, rgba(20, 30, 55, 0.8) 100%);
+    border: 1px solid rgba(0, 242, 254, 0.25);
+    border-radius: var(--radius-lg);
+    padding: 40px 36px;
+    backdrop-filter: blur(24px);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+}
+
+.flow-title {
+    font-size: 1.4rem;
+    font-weight: 900;
     margin-bottom: 28px;
+    text-align: center;
+    color: var(--text-primary);
+    letter-spacing: 1px;
+}
+
+.flow-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+.flow-step-item {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px 16px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    transition: var(--transition-fast);
+}
+
+.flow-step-item:hover {
+    background: rgba(0, 242, 254, 0.06);
+    border-color: rgba(0, 242, 254, 0.3);
+}
+
+.flow-step-num {
+    font-size: 0.8rem;
+    font-weight: 900;
+    color: var(--accent);
+    letter-spacing: 2px;
+}
+
+.flow-step-item strong {
+    font-size: 1.05rem;
+    color: #ffffff;
+    font-weight: 800;
+}
+
+.flow-step-item p {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+
+/* Footer do Projeto */
+.details-footer {
+    text-align: center;
+    padding-top: 36px;
+    border-top: 1px solid var(--border-subtle);
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+}
+
+/* ---------- Responsividade do Menu ---------- */
+@media (max-width: 1080px) {
+    .landing-layout {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 36px;
+        padding: 40px 20px;
+        min-height: auto;
+    }
+
+    .hero-column {
+        align-items: center;
+        text-align: center;
+        max-width: 600px;
+    }
+
+    .hero-column .menu-title,
+    .hero-column .menu-subtitle,
+    .hero-column .menu-hint {
+        text-align: center;
+    }
+
+    .info-column {
+        max-width: 600px;
+    }
+
+    .details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .flow-steps {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 580px) {
+    .tech-tags-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .stats-mini-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .pipeline-step {
+        padding: 8px 10px;
+    }
+
+    .info-card {
+        padding: 16px 14px;
+    }
+
+    .flow-steps {
+        grid-template-columns: 1fr;
+    }
+
+    .details-section {
+        padding: 40px 20px 60px;
+    }
 }

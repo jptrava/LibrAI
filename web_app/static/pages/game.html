@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>HandTracker | Atividade</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/static/css/style.css?v=12" />
-    <link rel="stylesheet" href="/static/css/game.css?v=2" />
+    <link rel="stylesheet" href="/static/css/style.css?v=20" />
+    <link rel="stylesheet" href="/static/css/game.css?v=20" />
 </head>
 <body>
     <section id="screen-game" class="screen active">
@@ -17,44 +17,145 @@
                 <button id="tab-learning" class="mode-tab active" onclick="switchMode('learning')">APRENDIZADO</button>
                 <button id="tab-challenge" class="mode-tab" onclick="switchMode('challenge')">DESAFIO</button>
             </div>
-            <div class="header-stat"><span class="header-label">PONTOS</span><span id="hud-score" class="header-value">0</span></div>
-            <div id="hud-round-stat" class="header-stat"><span class="header-label">RODADA</span><span id="hud-round" class="header-value">1/10</span></div>
-            <div id="hud-streak-stat" class="header-stat streak-stat"><span class="header-label">SEQUÊNCIA</span><span id="hud-streak" class="header-value">0 🔥</span></div>
-            <button class="btn-quit" onclick="quitGame()" title="Sair">✖</button>
+            <div class="hud-stats-group">
+                <div class="header-stat"><span class="header-label">PONTOS</span><span id="hud-score" class="header-value">0</span></div>
+                <div id="hud-round-stat" class="header-stat"><span class="header-label">RODADA</span><span id="hud-round" class="header-value">1/10</span></div>
+                <div id="hud-streak-stat" class="header-stat streak-stat"><span class="header-label">SEQUÊNCIA</span><span id="hud-streak" class="header-value">0 🔥</span></div>
+            </div>
+            <button class="btn-quit" onclick="quitGame()" title="Sair do Jogo">✕</button>
         </header>
+
         <div class="game-body">
             <div class="camera-wrapper">
                 <div class="camera-container" id="camera-container">
+                    <!-- Cantoneiras de Mira HUD -->
+                    <div class="hud-corner top-left"></div>
+                    <div class="hud-corner top-right"></div>
+                    <div class="hud-corner bottom-left"></div>
+                    <div class="hud-corner bottom-right"></div>
+
+                    <!-- Status de IA -->
+                    <div class="camera-hud-top">
+                        <span class="camera-status-dot"></span>
+                        <span>IA BIOMÉTRICA ATIVA</span>
+                    </div>
+
                     <video id="video" autoplay playsinline muted></video>
                     <canvas id="overlay-canvas" class="overlay-canvas"></canvas>
                     <canvas id="capture-canvas" class="capture-canvas"></canvas>
-                    <div class="prediction-badge" id="prediction-badge"><span id="live-icon" class="live-icon">✋</span><span id="live-label">Mostre sua mão</span><span id="live-confidence" class="live-confidence"></span></div>
-                    <div class="stabilization-bar" id="stabilization-bar"><div class="stab-dot" id="stab-0"></div><div class="stab-dot" id="stab-1"></div><div class="stab-dot" id="stab-2"></div><div class="stab-dot" id="stab-3"></div></div>
-                    <div class="camera-loading" id="camera-loading"><div class="spinner"></div><span>Iniciando câmera...</span></div>
+
+                    <div class="prediction-badge" id="prediction-badge">
+                        <span id="live-icon" class="live-icon">✋</span>
+                        <span id="live-label">Mostre sua mão</span>
+                        <span id="live-confidence" class="live-confidence"></span>
+                    </div>
+
+                    <div class="stabilization-bar" id="stabilization-bar">
+                        <div class="stab-dot" id="stab-0"></div>
+                        <div class="stab-dot" id="stab-1"></div>
+                        <div class="stab-dot" id="stab-2"></div>
+                        <div class="stab-dot" id="stab-3"></div>
+                    </div>
+
+                    <div class="camera-loading" id="camera-loading">
+                        <div class="spinner"></div>
+                        <span>Inicializando visão computacional...</span>
+                    </div>
                 </div>
             </div>
+
             <div class="challenge-panel">
+                <!-- Modo Aprendizado -->
                 <div id="learning-panel" class="learning-panel">
                     <div class="challenge-card">
-                        <span class="challenge-label">PRATIQUE ESTE SINAL</span>
-                        <label class="learning-select-label" for="learning-target">Escolha uma letra</label>
-                        <select id="learning-target" class="learning-select" onchange="selectLearningTarget()"><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>I</option><option>L</option><option>M</option><option>N</option><option>O</option><option>P</option><option>Q</option><option>R</option><option>S</option><option>T</option><option>U</option><option>V</option><option>W</option><option>Y</option></select>
+                        <span class="challenge-label">SELECIONE A LETRA</span>
+                        
+                        <!-- Régua de Letras Interativa -->
+                        <div class="letter-chips-container" id="letter-chips-container">
+                            <!-- Gerado dinamicamente ou fallback de botões -->
+                            <button type="button" class="letter-chip active" onclick="pickLetterChip('A')">A</button>
+                            <button type="button" class="letter-chip" onclick="pickLetterChip('B')">B</button>
+                            <button type="button" class="letter-chip" onclick="pickLetterChip('C')">C</button>
+                            <button type="button" class="letter-chip" onclick="pickLetterChip('D')">D</button>
+                            <button type="button" class="letter-chip" onclick="pickLetterChip('E')">E</button>
+                            <button type="button" class="letter-chip" onclick="pickLetterChip('F')">F</button>
+                            <button type="button" class="letter-chip" onclick="pickLetterChip('G')">G</button>
+                            <button type="button" class="letter-chip" onclick="pickLetterChip('I')">I</button>
+                            <button type="button" class="letter-chip" onclick="pickLetterChip('L')">L</button>
+                            <button type="button" class="letter-chip" onclick="pickLetterChip('M')">M</button>
+                            <button type="button" class="letter-chip" onclick="pickLetterChip('N')">N</button>
+                            <button type="button" class="letter-chip" onclick="pickLetterChip('O')">O</button>
+                            <button type="button" class="letter-chip" onclick="pickLetterChip('P')">P</button>
+                            <button type="button" class="letter-chip" onclick="pickLetterChip('Q')">Q</button>
+                            <button type="button" class="letter-chip" onclick="pickLetterChip('R')">R</button>
+                            <button type="button" class="letter-chip" onclick="pickLetterChip('S')">S</button>
+                            <button type="button" class="letter-chip" onclick="pickLetterChip('T')">T</button>
+                            <button type="button" class="letter-chip" onclick="pickLetterChip('U')">U</button>
+                            <button type="button" class="letter-chip" onclick="pickLetterChip('V')">V</button>
+                            <button type="button" class="letter-chip" onclick="pickLetterChip('W')">W</button>
+                            <button type="button" class="letter-chip" onclick="pickLetterChip('Y')">Y</button>
+                        </div>
+
+                        <!-- Select oculto mas sincronizado com a engine JS -->
+                        <select id="learning-target" class="learning-select" onchange="selectLearningTarget()">
+                            <option>A</option><option>B</option><option>C</option><option>D</option><option>E</option>
+                            <option>F</option><option>G</option><option>I</option><option>L</option><option>M</option>
+                            <option>N</option><option>O</option><option>P</option><option>Q</option><option>R</option>
+                            <option>S</option><option>T</option><option>U</option><option>V</option><option>W</option>
+                            <option>Y</option>
+                        </select>
+
                         <img id="learning-reference" class="sign-reference" src="/static/assets/images/signs/A.png" alt="Exemplo do sinal da letra A" />
                         <span id="learning-progress" class="learning-progress">0/3 acertos estáveis</span>
                     </div>
-                    <div id="learning-status" class="tip-card">Imite a posição da imagem até completar 3 acertos.</div>
+
+                    <div id="learning-status" class="tip-card">
+                        <span class="tip-icon">💡</span>
+                        <span>Imite a posição da imagem até completar 3 acertos estáveis.</span>
+                    </div>
                 </div>
+
+                <!-- Modo Desafio -->
                 <div id="challenge-panel-content" class="challenge-mode-panel hidden">
-                    <div class="challenge-card"><span class="challenge-label">IMITE O SINAL</span><img id="sign-reference" class="sign-reference" src="/static/assets/images/signs/A.png" alt="Exemplo do sinal da letra A" /><span id="target-letter" class="target-letter">A</span></div>
-                    <div class="timer-container"><div class="timer-track"><div id="timer-fill" class="timer-fill"></div></div><span id="timer-text" class="timer-text">30s</span></div>
-                    <div class="tip-card"><span id="tip-text">Imite a posição mostrada na imagem.</span></div>
+                    <div class="challenge-card">
+                        <span class="challenge-label">IMITE O SINAL</span>
+                        <img id="sign-reference" class="sign-reference" src="/static/assets/images/signs/A.png" alt="Exemplo do sinal da letra A" />
+                        <span id="target-letter" class="target-letter">A</span>
+                    </div>
+                    <div class="timer-container">
+                        <div class="timer-track"><div id="timer-fill" class="timer-fill"></div></div>
+                        <span id="timer-text" class="timer-text">30s</span>
+                    </div>
+                    <div class="tip-card">
+                        <span class="tip-icon">⚡</span>
+                        <span id="tip-text">Faça o sinal da letra em frente à câmera o mais rápido possível!</span>
+                    </div>
                 </div>
             </div>
         </div>
     </section>
-    <div id="feedback-overlay" class="feedback-overlay hidden"><div id="feedback-card" class="feedback-card"><span id="feedback-emoji" class="feedback-emoji">🎉</span><span id="feedback-title" class="feedback-title">ACERTOU!</span><span id="feedback-detail" class="feedback-detail"></span><div id="feedback-score-badge" class="feedback-score-badge"><span id="feedback-score">+100</span></div></div></div>
-    <div id="connection-overlay" class="connection-overlay hidden"><div class="connection-card"><div class="spinner"></div><span>Conectando ao servidor...</span></div></div>
+
+    <!-- Overlay de Feedback -->
+    <div id="feedback-overlay" class="feedback-overlay hidden">
+        <div id="feedback-card" class="feedback-card">
+            <span id="feedback-emoji" class="feedback-emoji">🎉</span>
+            <span id="feedback-title" class="feedback-title">ACERTOU!</span>
+            <span id="feedback-detail" class="feedback-detail"></span>
+            <div id="feedback-score-badge" class="feedback-score-badge">
+                <span id="feedback-score">+100</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overlay de Conexão -->
+    <div id="connection-overlay" class="connection-overlay hidden">
+        <div class="connection-card">
+            <div class="spinner"></div>
+            <span>Conectando ao motor de IA...</span>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-    <script src="/static/js/app.js?v=16"></script>
+    <script src="/static/js/app.js?v=20"></script>
 </body>
 </html>

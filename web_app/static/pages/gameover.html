@@ -4,24 +4,51 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>HandTracker | Resultado</title>
-    <link rel="stylesheet" href="/static/css/style.css?v=12" />
-    <link rel="stylesheet" href="/static/css/gameover.css?v=2" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/css/style.css?v=20" />
+    <link rel="stylesheet" href="/static/css/gameover.css?v=20" />
 </head>
 <body>
     <section id="screen-gameover" class="screen active">
         <div class="gameover-container">
             <span class="gameover-emoji">🏆</span>
-            <h2 class="gameover-title">FIM DE JOGO!</h2>
-            <div class="final-score-container"><span class="final-score-label">PONTUAÇÃO FINAL</span><span id="final-score" class="final-score">0</span></div>
-            <div class="final-stats">
-                <div class="final-stat"><span class="final-stat-value" id="stat-correct">0/10</span><span class="final-stat-label">Acertos</span></div>
-                <div class="final-stat"><span class="final-stat-value" id="stat-streak">0</span><span class="final-stat-label">Melhor Sequência</span></div>
-                <div class="final-stat"><span class="final-stat-value" id="stat-accuracy">0%</span><span class="final-stat-label">Precisão</span></div>
+            <h2 class="gameover-title">DESAFIO CONCLUÍDO</h2>
+            
+            <div class="final-score-container">
+                <span class="final-score-label">PONTUAÇÃO FINAL</span>
+                <span id="final-score" class="final-score">0</span>
             </div>
-            <div class="save-score-form" id="save-score-form"><input type="text" id="player-name" class="input-name" placeholder="Seu nome (máx 15)" maxlength="15" /><button class="btn-primary" onclick="saveScore()"><span class="btn-icon">💾</span> SALVAR E VER RANKING</button></div>
-            <button class="btn-secondary gameover-restart" onclick="restartGame()"><span class="btn-icon">🔄</span> JOGAR DE NOVO</button>
+
+            <div class="final-stats">
+                <div class="final-stat">
+                    <span class="final-stat-value" id="stat-correct">0/10</span>
+                    <span class="final-stat-label">Acertos</span>
+                </div>
+                <div class="final-stat">
+                    <span class="final-stat-value" id="stat-streak">0</span>
+                    <span class="final-stat-label">Melhor Sequência</span>
+                </div>
+                <div class="final-stat">
+                    <span class="final-stat-value" id="stat-accuracy">0%</span>
+                    <span class="final-stat-label">Precisão</span>
+                </div>
+            </div>
+
+            <div class="save-score-form" id="save-score-form">
+                <input type="text" id="player-name" class="input-name" placeholder="Digite seu nome (máx 15)" maxlength="15" autocomplete="off" />
+                <button class="btn-primary" onclick="saveScore()">
+                    <span class="btn-icon">💾</span> SALVAR NO RANKING
+                </button>
+            </div>
+
+            <button class="btn-secondary gameover-restart" onclick="restartGame()">
+                <span class="btn-icon">🔄</span> JOGAR NOVAMENTE
+            </button>
         </div>
     </section>
-    <script src="/static/js/app.js?v=16"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="/static/js/app.js?v=20"></script>
 </body>
 </html>

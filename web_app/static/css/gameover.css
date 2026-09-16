@@ -1,0 +1,8 @@
+/* Estilos exclusivos da tela de resultado */
+.gameover-container {
+    overflow-y: auto;
+}
+
+.gameover-restart {
+    flex-shrink: 0;
+}

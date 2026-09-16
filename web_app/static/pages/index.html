@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HandTracker | Aprenda Libras com IA</title>
+    <meta name="description"
+        content="Aprenda o alfabeto de Libras com inteligência artificial. Pratique sinais pela câmera e receba feedback em tempo real." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="/static/css/style.css?v=12" />
+    <link rel="stylesheet" href="/static/css/menu.css?v=2" />
+</head>
+
+<body>
+
+    <!-- ============================== -->
+    <!--        TELA 1 — MENU           -->
+    <!-- ============================== -->
+    <section id="screen-menu" class="screen active">
+        <div class="menu-container">
+            <div class="logo-glow"></div>
+            <h1 class="menu-title">HAND<span class="accent">TRACKER</span></h1>
+            <p class="menu-subtitle">Aprenda o alfabeto de Libras com Inteligência Artificial</p>
+
+            <div class="menu-features">
+                <div class="feature-item">
+                    <span class="feature-icon">📷</span>
+                    <span>Câmera em tempo real</span>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon">🧠</span>
+                    <span>IA reconhece seus sinais</span>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon">🏆</span>
+                    <span>Pontuação e ranking</span>
+                </div>
+            </div>
+            <button id="btn-start" class="btn-primary" onclick="startLearning()">
+                <span class="btn-icon"></span> APRENDER
+            </button>
+
+            <button class="btn-secondary menu-action" onclick="startGame()">
+                <span class="btn-icon">🎯</span> IR PARA O DESAFIO
+            </button>
+
+            <button class="btn-secondary menu-action" onclick="showLeaderboard()">
+                <span class="btn-icon">🏆</span> VER RANKING
+            </button>
+
+            <p class="menu-hint">Permita o acesso à câmera quando solicitado</p>
+        </div>
+    </section>
+
+    <!-- Confetti (CDN leve) -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="/static/js/app.js?v=16"></script>
+</body>
+
+</html>

@@ -2,6 +2,8 @@ import cv2
 import numpy as np
 import mediapipe as mp
 import json
+import os
+import joblib
 import customtkinter as ctk
 from PIL import Image, ImageTk
 from tensorflow.keras.models import load_model
@@ -9,18 +11,36 @@ from tensorflow.keras.models import load_model
 # ==========================================
 # 1. CARREGAMENTO DO MODELO E LABELS
 # ==========================================
-MODEL_PATH = 'handtracker_mobilenetv2.h5'
+LANDMARK_MODEL_PATH = 'landmark_model.pkl'
+LANDMARK_LABELS_PATH = 'landmark_labels.json'
+CNN_MODEL_PATH = 'best_handtracker_mobilenetv2.h5'
+CNN_LABELS_PATH = 'class_labels.json'
 
-try:
-    model = load_model(MODEL_PATH)
-    with open('class_labels.json', 'r') as f:
-        labels = json.load(f)
-    print("Modelo carregado com sucesso. Iniciando Dashboard Pro...")
-except Exception as e:
-    print(f"Erro ao carregar modelo: {e}")
-    print("Certifique-se de ter rodado o train_model.py para gerar o arquivo .h5 mais recente.")
-    # Comentado para permitir que a UI abra mesmo sem o modelo para testes visuais
-    # exit()
+USE_LANDMARKS = False
+landmark_model = None
+cnn_model = None
+labels = {}
+
+if os.path.exists(LANDMARK_MODEL_PATH) and os.path.exists(LANDMARK_LABELS_PATH):
+    try:
+        landmark_model = joblib.load(LANDMARK_MODEL_PATH)
+        with open(LANDMARK_LABELS_PATH, 'r') as f:
+            labels = json.load(f)
+        USE_LANDMARKS = True
+        print("[OK] Modelo por LANDMARKS carregado! Dashboard Pro ativo...")
+    except Exception as e:
+        print(f"Erro ao carregar landmarks: {e}")
+
+if not USE_LANDMARKS:
+    if not os.path.exists(CNN_MODEL_PATH):
+        CNN_MODEL_PATH = 'handtracker_mobilenetv2.h5'
+    try:
+        cnn_model = load_model(CNN_MODEL_PATH)
+        with open(CNN_LABELS_PATH, 'r') as f:
+            labels = json.load(f)
+        print("Modelo CNN carregado com sucesso. Dashboard Pro ativo...")
+    except Exception as e:
+        print(f"Erro ao carregar modelo CNN: {e}")
 
 # ==========================================
 # 2. CONFIGURAÇÃO MEDIAPIPE E CÂMERA
@@ -155,28 +175,48 @@ def update_frame():
                 # Desenha o quadrado em torno da mão no frame que o usuário vai ver
                 cv2.rectangle(frame_rgb, (x_min, y_min), (x_max, y_max), (0, 210, 255), 2)
                 
-                # O treino usa a ROI original, sem máscara de esqueleto.
-                roi = frame_rgb[y_min:y_max, x_min:x_max]
-                
-                if roi.size > 0:
-                    try:
-                        roi_resized = cv2.resize(roi, (64, 64))
-                        roi_normalized = roi_resized / 255.0
-                        roi_reshaped = np.expand_dims(roi_normalized, axis=0)
-                        
-                        prediction = model.predict(roi_reshaped, verbose=0)
-                        class_idx = np.argmax(prediction)
-                        confidence_val = float(prediction[0][class_idx])
-                        
-                        if confidence_val > 0.75:
-                            detected_text = labels[str(class_idx)]
-                            status_text = f"Confiança: {confidence_val*100:.1f}%"
-                            log_message = f"[INFERÊNCIA] Classe '{detected_text}' reconhecida com sucesso."
-                        else:
-                            log_message = f"[ALERTA] Sinal fraco ({confidence_val*100:.1f}%). Ajuste a posição."
-                    except NameError:
-                        # Fallback caso o modelo não tenha carregado (evita quebrar a UI)
-                        log_message = "[ERRO] Modelo não carregado. Inferência suspensa."
+                # --- INFERÊNCIA VIA LANDMARKS ---
+                if USE_LANDMARKS and landmark_model is not None:
+                    coords = []
+                    for lm in hand_landmarks.landmark:
+                        coords.append([lm.x, lm.y, lm.z])
+                    coords = np.array(coords)
+                    coords -= coords[0].copy()
+                    palm_size = np.linalg.norm(coords[9])
+                    if palm_size > 0:
+                        coords /= palm_size
+                    features = coords.flatten().reshape(1, -1)
+                    probs = landmark_model.predict_proba(features)[0]
+                    best_idx = int(np.argmax(probs))
+                    confidence_val = float(probs[best_idx])
+                    if confidence_val > 0.70:
+                        detected_text = landmark_model.classes_[best_idx]
+                        status_text = f"Confiança: {confidence_val*100:.1f}%"
+                        log_message = f"[LANDMARKS] Letra '{detected_text}' identificada (1ms)."
+                    else:
+                        log_message = f"[ALERTA] Confiança baixa ({confidence_val*100:.1f}%)."
+
+                # --- INFERÊNCIA VIA CNN (FALLBACK) ---
+                elif cnn_model is not None:
+                    roi = frame_rgb[y_min:y_max, x_min:x_max]
+                    if roi.size > 0:
+                        try:
+                            roi_resized = cv2.resize(roi, (128, 128))
+                            roi_normalized = roi_resized / 255.0
+                            roi_reshaped = np.expand_dims(roi_normalized, axis=0)
+                            
+                            prediction = cnn_model.predict(roi_reshaped, verbose=0)
+                            class_idx = np.argmax(prediction)
+                            confidence_val = float(prediction[0][class_idx])
+                            
+                            if confidence_val > 0.75:
+                                detected_text = labels[str(class_idx)]
+                                status_text = f"Confiança: {confidence_val*100:.1f}%"
+                                log_message = f"[CNN] Classe '{detected_text}' reconhecida."
+                            else:
+                                log_message = f"[ALERTA] Sinal fraco ({confidence_val*100:.1f}%)."
+                        except Exception as e:
+                            log_message = f"[ERRO] Inferência CNN: {e}"
 
         # Atualiza a UI
         translation_label.configure(text=detected_text)

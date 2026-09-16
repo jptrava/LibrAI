@@ -1,0 +1,8 @@
+/* Estilos exclusivos da tela de ranking */
+.leaderboard-container {
+    overflow-y: auto;
+}
+
+.leaderboard-list {
+    overflow-y: auto;
+}

@@ -184,6 +184,14 @@ body::before {
     color: var(--text-dim);
 }
 
+.menu-action {
+    margin-top: 12px;
+    width: 100%;
+    max-width: 300px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
 /* ---------- Botão primário ---------- */
 .btn-primary {
     display: inline-flex;
@@ -345,6 +353,10 @@ body::before {
     object-fit: cover;
     transform: scaleX(-1);
     display: block;
+}
+
+.capture-canvas {
+    display: none;
 }
 
 .overlay-canvas {
@@ -946,6 +958,10 @@ body::before {
     color: #fff;
     transform: translateY(-2px) scale(1.03);
     box-shadow: 0 8px 40px var(--accent-glow);
+}
+
+.gameover-restart {
+    margin-top: 16px;
 }
 
 .leaderboard-container {

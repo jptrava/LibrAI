@@ -238,6 +238,18 @@ handtracker_mobilenetv2.h5      # Modelo usado pelo protótipo
 best_handtracker_mobilenetv2.h5  # Melhor checkpoint do treinamento
 dataset/train                   # Imagens de treinamento
 dataset/test                    # Imagens de teste
+web_app/server.py                # API FastAPI e WebSocket de inferência
+web_app/static/pages/index.html        # Página inicial/menu
+web_app/static/pages/game.html         # Aprendizado e desafio
+web_app/static/pages/gameover.html     # Resultado da partida
+web_app/static/pages/leaderboard.html  # Ranking
+web_app/static/js/app.js               # Comportamento compartilhado
+web_app/static/css/style.css           # Tokens e componentes compartilhados
+web_app/static/css/menu.css            # Estilos exclusivos do menu
+web_app/static/css/game.css            # Estilos exclusivos da atividade
+web_app/static/css/gameover.css        # Estilos exclusivos do resultado
+web_app/static/css/leaderboard.css     # Estilos exclusivos do ranking
+web_app/static/assets/images/signs    # Imagens de referência dos sinais
 ```
 
 ## Autor

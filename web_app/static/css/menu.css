@@ -1,0 +1,13 @@
+/* Estilos exclusivos do menu inicial */
+.menu-container {
+    gap: 0;
+}
+
+.menu-container .btn-primary,
+.menu-container .btn-secondary {
+    flex-shrink: 0;
+}
+
+.menu-features {
+    margin-bottom: 28px;
+}

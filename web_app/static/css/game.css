@@ -1,0 +1,18 @@
+/* Estilos exclusivos da tela de aprendizado e desafio */
+.game-header {
+    gap: 24px;
+}
+
+.game-body {
+    min-height: 0;
+}
+
+.challenge-panel {
+    overflow-y: auto;
+}
+
+@media (max-width: 800px) {
+    .game-header {
+        gap: 12px;
+    }
+}

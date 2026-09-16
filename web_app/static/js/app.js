@@ -192,9 +192,9 @@ function startSendingFrames() {
         captureCanvas.height = videoEl.videoHeight;
         captureCtx.drawImage(videoEl, 0, 0);
 
-        const dataUrl = captureCanvas.toDataURL("image/jpeg", 0.7);
+        const dataUrl = captureCanvas.toDataURL("image/jpeg", 0.92);
         send({ type: "frame", data: dataUrl });
-    }, 250); // ~4 fps
+    }, 166); // ~6 fps — more frames for better MediaPipe detection
 }
 
 function stopSendingFrames() {
@@ -270,7 +270,7 @@ function handleServerMessage(msg) {
 }
 
 function updateLearningReference(letter) {
-    learning.reference.src = `/static/images/signs/${letter}.png`;
+    learning.reference.src = `/static/assets/images/signs/${letter}.png`;
     learning.reference.alt = `Exemplo do sinal da letra ${letter}`;
 }
 
@@ -299,7 +299,7 @@ function onChallenge(msg) {
     gameState = "playing";
 
     challenge.targetLetter.textContent = msg.target;
-    challenge.signReference.src = `/static/images/signs/${msg.target}.png`;
+    challenge.signReference.src = `/static/assets/images/signs/${msg.target}.png`;
     challenge.signReference.alt = `Exemplo do sinal da letra ${msg.target}`;
     hud.score.textContent = msg.score;
     hud.round.textContent = `${msg.round}/${msg.total_rounds}`;
@@ -349,11 +349,6 @@ function onPrediction(msg) {
         cam.liveLabel.textContent = "Sinal fraco";
         cam.liveConfidence.textContent = msg.confidence + "%";
         cam.predictionBadge.classList.remove("detected");
-    }
-
-    // Draw landmarks if present
-    if (msg.landmarks && msg.landmarks.length > 0 && overlayCtx) {
-        drawHandLandmarks(overlayCtx, overlayCanvas.width, overlayCanvas.height, msg.landmarks);
     }
 
     // Atualiza dots de estabilização
@@ -422,6 +417,12 @@ function onResult(msg) {
 
 // ----- Game Over -----
 function onGameOver(msg) {
+    if (!gameover.finalScore) {
+        sessionStorage.setItem("handtracker-result", JSON.stringify(msg));
+        window.location.href = "/static/pages/gameover.html";
+        return;
+    }
+
     gameState = "gameover";
     stopSendingFrames();
     stopTimer();
@@ -474,6 +475,11 @@ function stopSession() {
 }
 
 async function startGame() {
+    if (!$("screen-game")) {
+        window.location.href = "/static/pages/game.html?mode=challenge";
+        return;
+    }
+
     showScreen("game");
     stopSession();
 
@@ -503,6 +509,11 @@ async function startGame() {
 }
 
 async function startLearning() {
+    if (!$("screen-game")) {
+        window.location.href = "/static/pages/game.html?mode=learning";
+        return;
+    }
+
     showScreen("game");
     stopSession();
     currentMode = "learning";
@@ -549,7 +560,7 @@ function switchMode(mode) {
 
 function restartGame() {
     stopSession();
-    showScreen("menu");
+    window.location.href = "/";
 }
 
 // ============================================================
@@ -584,6 +595,11 @@ async function saveScore() {
 }
 
 async function showLeaderboard() {
+    if (!$("leaderboard-list")) {
+        window.location.href = "/static/pages/leaderboard.html";
+        return;
+    }
+
     showScreen("leaderboard");
     const listEl = document.getElementById("leaderboard-list");
     listEl.innerHTML = `<div class="spinner" style="margin: 0 auto;"></div>`;
@@ -626,7 +642,7 @@ function stopCamera() {
 function quitGame() {
     // Send a message to the backend to end the game early, or simply transition to menu
         stopSession();
-    showScreen("menu");
+        window.location.href = "/";
 }
 
 // ============================================================
@@ -698,3 +714,30 @@ function animateValue(el, newValue) {
 // 11. INIT
 // ============================================================
 console.log("[HandTracker Web] App carregado. Pronto para jogar!");
+
+if ($("screen-game")) {
+    const mode = new URLSearchParams(window.location.search).get("mode") || "learning";
+    if (mode === "challenge") {
+        startGame();
+    } else {
+        startLearning();
+    }
+}
+
+if ($("screen-gameover")) {
+    const result = sessionStorage.getItem("handtracker-result");
+    if (result) {
+        const message = JSON.parse(result);
+        gameover.finalScore.textContent = message.score;
+        gameover.statCorrect.textContent = `${message.correct}/${message.rounds}`;
+        gameover.statStreak.textContent = message.best_streak;
+        gameover.statAccuracy.textContent = message.rounds > 0
+            ? `${Math.round((message.correct / message.rounds) * 100)}%`
+            : "0%";
+        sessionStorage.removeItem("handtracker-result");
+    }
+}
+
+if ($("leaderboard-list")) {
+    showLeaderboard();
+}

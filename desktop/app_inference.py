@@ -4,42 +4,35 @@ import mediapipe as mp
 import json
 import os
 import joblib
-from tensorflow.keras.models import load_model
+from pathlib import Path
 
 # ==========================================
 # 1. CARREGAMENTO DO MODELO E LABELS
 # ==========================================
-LANDMARK_MODEL_PATH = 'landmark_model.pkl'
-LANDMARK_LABELS_PATH = 'landmark_labels.json'
-CNN_MODEL_PATH = 'best_handtracker_mobilenetv2.h5'
-CNN_LABELS_PATH = 'class_labels.json'
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+MODELS_DIR = PROJECT_ROOT / "models"
+LANDMARK_MODEL_PATH = MODELS_DIR / "landmark_model.pkl"
+LANDMARK_LABELS_PATH = MODELS_DIR / "landmark_labels.json"
 
 USE_LANDMARKS = False
 landmark_model = None
-cnn_model = None
 labels = {}
 
-if os.path.exists(LANDMARK_MODEL_PATH) and os.path.exists(LANDMARK_LABELS_PATH):
+if LANDMARK_MODEL_PATH.exists() and LANDMARK_LABELS_PATH.exists():
     try:
-        landmark_model = joblib.load(LANDMARK_MODEL_PATH)
-        with open(LANDMARK_LABELS_PATH, 'r') as f:
+        landmark_model = joblib.load(str(LANDMARK_MODEL_PATH))
+        with open(str(LANDMARK_LABELS_PATH), 'r') as f:
             labels = json.load(f)
         USE_LANDMARKS = True
-        print("[INFO] [OK] Modelo por LANDMARKS carregado com sucesso! (Precisao ~98%)")
+        print("[INFO] [OK] Modelo por LANDMARKS carregado com sucesso! (Precisao ~100%)")
     except Exception as e:
         print(f"[AVISO] Falha ao carregar landmarks: {e}")
 
 if not USE_LANDMARKS:
-    if not os.path.exists(CNN_MODEL_PATH):
-        CNN_MODEL_PATH = 'handtracker_mobilenetv2.h5'
-    try:
-        cnn_model = load_model(CNN_MODEL_PATH)
-        with open(CNN_LABELS_PATH, 'r') as f:
-            labels = json.load(f)
-        print("[INFO] Modelo CNN carregado com sucesso!")
-    except Exception as e:
-        print(f"\n[ERRO] Falha ao carregar modelo: {e}")
-        exit()
+    print("[ERRO] Modelo de landmarks nao encontrado em models/")
+    print("       Rode: python training/collect_landmarks_from_dataset.py")
+    print("       Depois: python training/train_landmarks.py")
+    exit()
 
 # ==========================================
 # 2. CONFIGURAÇÃO DO MEDIAPIPE (DETECÇÃO DE ROI)

@@ -21,8 +21,11 @@ import mediapipe as mp
 # ==========================================
 # 1. CONFIGURAÇÕES
 # ==========================================
-DATASET_PATH = os.path.join("dataset", "train")
-OUTPUT_CSV = "landmarks_dataset.csv"
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+DATASET_PATH = str(PROJECT_ROOT / "dataset" / "train")
+OUTPUT_CSV = str(PROJECT_ROOT / "landmarks_dataset.csv")
 MAX_SAMPLES_PER_CLASS = None  # Usar TODAS as imagens (~1.650 por classe, ~34.000 total) para máxima acurácia
 
 # ==========================================

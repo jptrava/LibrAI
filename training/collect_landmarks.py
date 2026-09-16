@@ -24,7 +24,10 @@ import mediapipe as mp
 # ==========================================
 # 1. CONFIGURAÇÕES
 # ==========================================
-OUTPUT_CSV = "landmarks_dataset.csv"
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+OUTPUT_CSV = str(PROJECT_ROOT / "landmarks_dataset.csv")
 LETTERS = ["A", "B", "C", "D", "E", "F", "G", "I", "L", "M",
            "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "Y"]
 

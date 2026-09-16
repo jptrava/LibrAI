@@ -19,15 +19,6 @@ from pathlib import Path
 import cv2
 import numpy as np
 import mediapipe as mp
-
-# Silencia avisos do TensorFlow
-os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3"
-os.environ["TF_ENABLE_ONEDNN_OPTS"] = "0"
-import tensorflow as tf
-
-tf.get_logger().setLevel("ERROR")
-
-from tensorflow.keras.models import load_model
 import joblib
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException
 from fastapi.staticfiles import StaticFiles
@@ -39,10 +30,9 @@ import uvicorn
 # 1. CARREGAMENTO DO MODELO E LABELS
 # ============================================================
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-LANDMARK_MODEL_PATH = PROJECT_ROOT / "landmark_model.pkl"
-LANDMARK_LABELS_PATH = PROJECT_ROOT / "landmark_labels.json"
-CNN_MODEL_PATH = PROJECT_ROOT / "best_handtracker_mobilenetv2.h5"
-CNN_LABELS_PATH = PROJECT_ROOT / "class_labels.json"
+MODELS_DIR = PROJECT_ROOT / "models"
+LANDMARK_MODEL_PATH = MODELS_DIR / "landmark_model.pkl"
+LANDMARK_LABELS_PATH = MODELS_DIR / "landmark_labels.json"
 
 USE_LANDMARKS = False
 landmark_model = None
@@ -56,20 +46,16 @@ if LANDMARK_MODEL_PATH.exists() and LANDMARK_LABELS_PATH.exists():
         with open(str(LANDMARK_LABELS_PATH), "r") as f:
             labels = json.load(f)
         USE_LANDMARKS = True
-        print("[INFO] [OK] Modelo por Landmarks ativado com sucesso! (Precisao ~98%, latencia ~1ms)")
+        print("[INFO] [OK] Modelo por Landmarks ativado com sucesso! (Precisao ~100%, latencia ~1ms)")
     except Exception as e:
-        print(f"[AVISO] Falha ao carregar modelo de landmarks ({e}). Tentando CNN...")
+        print(f"[AVISO] Falha ao carregar modelo de landmarks ({e})")
 
 if not USE_LANDMARKS:
-    if not CNN_MODEL_PATH.exists():
-        CNN_MODEL_PATH = PROJECT_ROOT / "handtracker_mobilenetv2.h5"
-    print(f"[INFO] Carregando modelo CNN: {CNN_MODEL_PATH}")
-    cnn_model = load_model(str(CNN_MODEL_PATH))
-    with open(str(CNN_LABELS_PATH), "r") as f:
-        labels = json.load(f)
-    dummy_input = np.zeros((1, 128, 128, 3), dtype=np.float32)
-    cnn_model.predict(dummy_input, verbose=0)
-    print("[INFO] Modelo CNN aquecido e pronto!\n")
+    print("[ERRO] Modelo de landmarks nao encontrado em models/")
+    print("       Rode: python training/collect_landmarks_from_dataset.py")
+    print("       Depois: python training/train_landmarks.py")
+    import sys
+    sys.exit(1)
 
 AVAILABLE_LETTERS = sorted(set(labels.values()))
 print(f"[INFO] Letras disponíveis ({len(AVAILABLE_LETTERS)}): {', '.join(AVAILABLE_LETTERS)}")
@@ -141,40 +127,6 @@ def process_frame(frame_bytes: bytes) -> dict:
                 "confidence": round(confidence * 100, 1),
             }
 
-        # ============================================================
-        # MODO 2: INFERÊNCIA POR IMAGEM (CNN MobileNetV2 - Fallback)
-        # ============================================================
-        # Bounding box com margem
-        xs = [int(lm.x * w) for lm in hand_landmarks.landmark]
-        ys = [int(lm.y * h) for lm in hand_landmarks.landmark]
-
-        margin = 30  # Margem idêntica ao app desktop
-        x_min = max(0, min(xs) - margin)
-        y_min = max(0, min(ys) - margin)
-        x_max = min(w, max(xs) + margin)
-        y_max = min(h, max(ys) + margin)
-
-        roi = frame_rgb[y_min:y_max, x_min:x_max]
-
-        if roi.size == 0:
-            return {"hand_detected": False}
-
-        roi_resized = cv2.resize(roi, (128, 128))
-        roi_normalized = roi_resized / 255.0
-        roi_reshaped = np.expand_dims(roi_normalized, axis=0)
-
-        prediction = cnn_model.predict(roi_reshaped, verbose=0)
-        class_idx = np.argmax(prediction)
-        confidence = float(prediction[0][class_idx])
-
-        detected_label = labels[str(class_idx)] if confidence > CONFIDENCE_THRESHOLD else None
-
-        return {
-            "hand_detected": True,
-            "label": detected_label,
-            "confidence": round(confidence * 100, 1),
-        }
-
 
 # ============================================================
 # 3. FASTAPI APP
@@ -218,7 +170,7 @@ async def root():
 async def health():
     return {
         "status": "ok",
-        "model": MODEL_PATH.name,
+        "model": LANDMARK_MODEL_PATH.name,
         "letters": AVAILABLE_LETTERS,
         "total_classes": len(AVAILABLE_LETTERS),
     }

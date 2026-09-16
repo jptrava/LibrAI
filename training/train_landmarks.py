@@ -27,9 +27,14 @@ from sklearn.metrics import classification_report, confusion_matrix, accuracy_sc
 # ==========================================
 # 1. CONFIGURACOES
 # ==========================================
-DATASET_CSV = "landmarks_dataset.csv"
-MODEL_OUTPUT = "landmark_model.pkl"
-LABELS_OUTPUT = "landmark_labels.json"
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+MODELS_DIR = PROJECT_ROOT / "models"
+
+DATASET_CSV = str(PROJECT_ROOT / "landmarks_dataset.csv")
+MODEL_OUTPUT = str(MODELS_DIR / "landmark_model.pkl")
+LABELS_OUTPUT = str(MODELS_DIR / "landmark_labels.json")
 
 # Data Augmentation
 AUGMENT_ROTATIONS = 2       # Numero de rotacoes aleatorias por amostra

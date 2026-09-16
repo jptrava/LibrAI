@@ -3,18 +3,23 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>HandTracker | Resultado</title>
+    <title>LibrAI | Resultado</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/static/css/style.css?v=20" />
-    <link rel="stylesheet" href="/static/css/gameover.css?v=20" />
+    <link rel="stylesheet" href="/static/css/style.css?v=45" />
+    <link rel="stylesheet" href="/static/css/gameover.css?v=45" />
 </head>
 <body>
     <section id="screen-gameover" class="screen active">
         <div class="gameover-container">
             <span class="gameover-emoji">🏆</span>
             <h2 class="gameover-title">DESAFIO CONCLUÍDO</h2>
+
+            <div class="final-phase-badge" id="final-phase-container">
+                <span class="final-phase-label">FASE:</span>
+                <span id="final-phase-name" class="final-phase-name">Fase 1: Iniciante 🌱</span>
+            </div>
             
             <div class="final-score-container">
                 <span class="final-score-label">PONTUAÇÃO FINAL</span>
@@ -39,7 +44,7 @@
             <div class="save-score-form" id="save-score-form">
                 <input type="text" id="player-name" class="input-name" placeholder="Digite seu nome (máx 15)" maxlength="15" autocomplete="off" />
                 <button class="btn-primary" onclick="saveScore()">
-                    <span class="btn-icon">💾</span> SALVAR NO RANKING
+                    <span class="btn-icon">💾</span> SALVAR NO RANKING DA FASE
                 </button>
             </div>
 
@@ -49,6 +54,6 @@
         </div>
     </section>
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-    <script src="/static/js/app.js?v=20"></script>
+    <script src="/static/js/app.js?v=45"></script>
 </body>
 </html>

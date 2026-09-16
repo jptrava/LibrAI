@@ -1,0 +1,581 @@
+/* ============================================================
+   LibrAI — Tela Intermediária de Seleção de Níveis (levels.css)
+   ============================================================ */
+
+/* Libera o scroll vertical de toda a página */
+html,
+body {
+    height: auto !important;
+    min-height: 100% !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    scroll-behavior: smooth !important;
+}
+
+/* Barra de rolagem estilizada Cyber */
+::-webkit-scrollbar {
+    width: 9px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(6, 9, 19, 0.95);
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(0, 242, 254, 0.35);
+    border-radius: var(--radius-full);
+    border: 2px solid rgba(6, 9, 19, 0.95);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--accent);
+}
+
+.levels-bg-glow {
+    position: fixed;
+    top: -20%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 900px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(0, 242, 254, 0.12) 0%, rgba(0, 245, 160, 0.05) 45%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.levels-container {
+    position: relative;
+    z-index: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 24px 80px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+}
+
+/* Topbar */
+.levels-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 28px;
+}
+
+.btn-back-home {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-full);
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    transition: var(--transition-smooth);
+    backdrop-filter: blur(12px);
+}
+
+.btn-back-home:hover {
+    color: #fff;
+    border-color: var(--accent);
+    background: rgba(0, 242, 254, 0.08);
+    transform: translateX(-3px);
+}
+
+.btn-ghost-ranking {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: rgba(255, 215, 0, 0.06);
+    border: 1px solid rgba(255, 215, 0, 0.25);
+    border-radius: var(--radius-full);
+    color: #ffd700;
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    backdrop-filter: blur(12px);
+}
+
+.btn-ghost-ranking:hover {
+    background: rgba(255, 215, 0, 0.14);
+    border-color: #ffd700;
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.25);
+    transform: translateY(-2px);
+}
+
+/* Header Section */
+.levels-header {
+    text-align: center;
+    max-width: 680px;
+    margin: 0 auto 36px;
+}
+
+.levels-title {
+    font-size: 2.8rem;
+    font-weight: 900;
+    letter-spacing: 2px;
+    margin: 12px 0 10px;
+    background: linear-gradient(135deg, #ffffff 30%, #94a3b8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.15;
+}
+
+.levels-title .accent {
+    background: var(--cyber-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.levels-subtitle {
+    font-size: 1.05rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+/* 3 Cards Grid */
+.levels-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-bottom: 40px;
+}
+
+.level-card {
+    position: relative;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 32px 26px;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+}
+
+.level-card:hover {
+    transform: translateY(-8px);
+}
+
+/* Tag no topo do card */
+.level-card-tag {
+    position: absolute;
+    top: 14px;
+    right: 18px;
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: var(--radius-full);
+}
+
+.tag-level-1 {
+    background: rgba(0, 245, 160, 0.12);
+    color: #00f5a0;
+    border: 1px solid rgba(0, 245, 160, 0.3);
+}
+
+.tag-level-2 {
+    background: rgba(0, 242, 254, 0.12);
+    color: #00f2fe;
+    border: 1px solid rgba(0, 242, 254, 0.3);
+}
+
+.tag-level-3 {
+    background: rgba(255, 107, 107, 0.15);
+    color: #ff6b6b;
+    border: 1px solid rgba(255, 107, 107, 0.35);
+    box-shadow: 0 0 10px rgba(255, 107, 107, 0.2);
+}
+
+/* Ícone */
+.level-icon-wrapper {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+    transition: transform 0.3s ease;
+}
+
+.level-card:hover .level-icon-wrapper {
+    transform: scale(1.1);
+}
+
+.icon-1 {
+    background: rgba(0, 245, 160, 0.1);
+    border: 1px solid rgba(0, 245, 160, 0.3);
+}
+
+.icon-2 {
+    background: rgba(0, 242, 254, 0.1);
+    border: 1px solid rgba(0, 242, 254, 0.3);
+}
+
+.icon-3 {
+    background: rgba(255, 107, 107, 0.12);
+    border: 1px solid rgba(255, 107, 107, 0.35);
+}
+
+.level-emoji {
+    font-size: 2.2rem;
+}
+
+/* Info de Cabeçalho */
+.level-number {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+}
+
+.level-name {
+    font-size: 1.8rem;
+    font-weight: 900;
+    margin: 4px 0 14px;
+    color: #fff;
+    letter-spacing: 0.5px;
+}
+
+/* Badge de Tempo */
+.level-badge-time {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: var(--radius-md);
+    margin-bottom: 22px;
+    font-size: 0.85rem;
+}
+
+.time-1 {
+    background: rgba(0, 245, 160, 0.08);
+    border: 1px solid rgba(0, 245, 160, 0.2);
+    color: #00f5a0;
+}
+
+.time-2 {
+    background: rgba(0, 242, 254, 0.08);
+    border: 1px solid rgba(0, 242, 254, 0.2);
+    color: #00f2fe;
+}
+
+.time-3 {
+    background: rgba(255, 107, 107, 0.1);
+    border: 1px solid rgba(255, 107, 107, 0.25);
+    color: #ff6b6b;
+}
+
+.time-val {
+    font-weight: 900;
+}
+
+.time-sub {
+    font-size: 0.75rem;
+    opacity: 0.8;
+}
+
+/* Lista de Recursos */
+.level-features {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+}
+
+.level-features li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    line-height: 1.4;
+}
+
+.feat-check {
+    font-weight: 900;
+    font-size: 0.95rem;
+    color: var(--accent);
+    flex-shrink: 0;
+}
+
+.level-card-1 .feat-check {
+    color: #00f5a0;
+}
+
+.level-card-2 .feat-check {
+    color: #00f2fe;
+}
+
+.level-card-3 .feat-check {
+    color: #ff6b6b;
+}
+
+.feat-memory {
+    background: rgba(255, 107, 107, 0.08);
+    padding: 6px 8px;
+    border-radius: var(--radius-sm);
+    border: 1px dashed rgba(255, 107, 107, 0.3);
+    color: #fff !important;
+}
+
+/* Botão de Jogar no Card */
+.btn-level-play {
+    width: 100%;
+    padding: 14px 20px;
+    border: none;
+    border-radius: var(--radius-full);
+    font-size: 0.95rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: var(--transition-smooth);
+}
+
+.btn-play-1 {
+    background: linear-gradient(135deg, #00f5a0 0%, #00b4d8 100%);
+    color: #060913;
+}
+
+.btn-play-2 {
+    background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+    color: #060913;
+}
+
+.btn-play-3 {
+    background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%);
+    color: #ffffff;
+    box-shadow: 0 0 20px rgba(255, 107, 107, 0.3);
+}
+
+.btn-level-play:hover {
+    transform: scale(1.02);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+}
+
+.play-arrow {
+    font-size: 1.2rem;
+    transition: transform 0.2s ease;
+}
+
+.btn-level-play:hover .play-arrow {
+    transform: translateX(4px);
+}
+
+/* Destaque das Bordas ao Passar Mouse */
+.level-card-1:hover {
+    border-color: #00f5a0;
+    box-shadow: 0 20px 45px rgba(0, 245, 160, 0.15);
+}
+
+.level-card-2:hover {
+    border-color: #00f2fe;
+    box-shadow: 0 20px 45px rgba(0, 242, 254, 0.15);
+}
+
+.level-card-3:hover {
+    border-color: #ff6b6b;
+    box-shadow: 0 20px 45px rgba(255, 107, 107, 0.2);
+}
+
+/* Footer & Dicas */
+.levels-footer {
+    display: flex;
+    justify-content: center;
+}
+
+.levels-tip-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 24px;
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-full);
+    color: var(--text-secondary);
+    font-size: 0.88rem;
+    backdrop-filter: blur(12px);
+    max-width: 700px;
+    text-align: center;
+}
+
+.tip-icon {
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+/* Responsividade */
+@media (max-width: 980px) {
+    .levels-grid {
+        grid-template-columns: 1fr;
+        max-width: 480px;
+        margin: 0 auto 36px;
+    }
+
+    .levels-title {
+        font-size: 2.2rem;
+    }
+
+    .levels-topbar {
+        flex-direction: column;
+        gap: 12px;
+        align-items: stretch;
+        text-align: center;
+    }
+
+    .btn-back-home, .btn-ghost-ranking {
+        justify-content: center;
+    }
+}
+
+/* ============================================================
+   SEÇÃO DETALHADA: COMPARATIVO & REGRAS DE PONTUAÇÃO (SCROLL)
+   ============================================================ */
+.levels-details-section {
+    margin-top: 50px;
+    padding-top: 40px;
+    border-top: 1px solid var(--border-subtle);
+}
+
+.levels-section-header {
+    text-align: center;
+    max-width: 650px;
+    margin: 0 auto 28px;
+}
+
+.section-title {
+    font-size: 2rem;
+    font-weight: 800;
+    margin: 10px 0 8px;
+    color: #fff;
+    letter-spacing: 1px;
+}
+
+.section-subtitle {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+}
+
+/* Tabela Comparativa */
+.table-responsive-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    margin-bottom: 36px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(20px);
+}
+
+.levels-comparison-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 600px;
+    text-align: left;
+}
+
+.levels-comparison-table th,
+.levels-comparison-table td {
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    font-size: 0.9rem;
+}
+
+.levels-comparison-table th {
+    background: rgba(15, 23, 42, 0.9);
+    font-weight: 800;
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    letter-spacing: 0.5px;
+}
+
+.levels-comparison-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.col-lvl-1 {
+    color: #00f5a0;
+}
+
+.col-lvl-2 {
+    color: #00f2fe;
+}
+
+.col-lvl-3 {
+    color: #ff6b6b;
+}
+
+.highlight-red {
+    font-weight: 800;
+}
+
+/* Grid de Guias */
+.guide-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 40px;
+}
+
+@media (max-width: 900px) {
+    .guide-cards-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.guide-card {
+    background: rgba(15, 23, 42, 0.5);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 24px 20px;
+    transition: var(--transition-smooth);
+}
+
+.guide-card:hover {
+    border-color: rgba(0, 242, 254, 0.3);
+    background: rgba(15, 23, 42, 0.7);
+    transform: translateY(-4px);
+}
+
+.guide-card-icon {
+    font-size: 2rem;
+    margin-bottom: 12px;
+}
+
+.guide-card h4 {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 8px;
+}
+
+.guide-card p {
+    font-size: 0.86rem;
+    color: var(--text-secondary);
+    line-height: 1.55;
+}
+

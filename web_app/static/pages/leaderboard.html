@@ -3,25 +3,34 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>HandTracker | Ranking Global</title>
+    <title>LibrAI | Ranking por Fase</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/static/css/style.css?v=20" />
-    <link rel="stylesheet" href="/static/css/leaderboard.css?v=20" />
+    <link rel="stylesheet" href="/static/css/style.css?v=45" />
+    <link rel="stylesheet" href="/static/css/leaderboard.css?v=45" />
 </head>
 <body>
     <section id="screen-leaderboard" class="screen active">
         <div class="leaderboard-container">
-            <h2 class="leaderboard-title">🏆 RANKING GLOBAL</h2>
+            <h2 class="leaderboard-title">🏆 RANKING POR FASE</h2>
+            
+            <!-- Abas de Filtro por Fase -->
+            <div class="leaderboard-tabs" role="tablist" aria-label="Filtro por fase">
+                <button type="button" class="lb-tab active" onclick="filterLeaderboard(1, this)" id="lb-tab-1">Fase 1 🌱</button>
+                <button type="button" class="lb-tab" onclick="filterLeaderboard(2, this)" id="lb-tab-2">Fase 2 ⚡</button>
+                <button type="button" class="lb-tab" onclick="filterLeaderboard(3, this)" id="lb-tab-3">Fase 3 🔥</button>
+            </div>
+
             <div class="leaderboard-list" id="leaderboard-list">
                 <div class="spinner" style="margin: 40px auto;"></div>
             </div>
+
             <button class="btn-primary" onclick="restartGame()">
                 <span class="btn-icon">🏠</span> VOLTAR AO MENU
             </button>
         </div>
     </section>
-    <script src="/static/js/app.js?v=20"></script>
+    <script src="/static/js/app.js?v=45"></script>
 </body>
 </html>

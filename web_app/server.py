@@ -149,9 +149,15 @@ def init_db():
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 name TEXT NOT NULL,
                 score INTEGER NOT NULL,
+                phase INTEGER DEFAULT 1,
                 date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         """)
+        # Migração automática caso a tabela já exista sem a coluna phase
+        cursor.execute("PRAGMA table_info(leaderboard)")
+        columns = [col[1] for col in cursor.fetchall()]
+        if "phase" not in columns:
+            cursor.execute("ALTER TABLE leaderboard ADD COLUMN phase INTEGER DEFAULT 1")
         conn.commit()
 
 init_db()
@@ -159,6 +165,7 @@ init_db()
 class ScoreSubmit(BaseModel):
     name: str
     score: int
+    phase: int = 1
 
 
 @app.get("/")
@@ -180,18 +187,22 @@ async def save_score(data: ScoreSubmit):
     if not data.name or len(data.name.strip()) == 0:
         raise HTTPException(status_code=400, detail="Name cannot be empty")
     name = data.name.strip()[:15] # Limit length
+    phase = max(1, min(3, int(data.phase)))
     
     with sqlite3.connect(DB_PATH) as conn:
         cursor = conn.cursor()
-        cursor.execute("INSERT INTO leaderboard (name, score) VALUES (?, ?)", (name, data.score))
+        cursor.execute("INSERT INTO leaderboard (name, score, phase) VALUES (?, ?, ?)", (name, data.score, phase))
         conn.commit()
-    return {"status": "success"}
+    return {"status": "success", "phase": phase}
 
 @app.get("/api/scores")
-async def get_scores():
+async def get_scores(phase: int | None = None):
     with sqlite3.connect(DB_PATH) as conn:
         cursor = conn.cursor()
-        cursor.execute("SELECT name, score, date FROM leaderboard ORDER BY score DESC, date ASC LIMIT 10")
+        if phase is not None and phase in (1, 2, 3):
+            cursor.execute("SELECT name, score, phase, date FROM leaderboard WHERE phase = ? ORDER BY score DESC, date ASC LIMIT 10", (phase,))
+        else:
+            cursor.execute("SELECT name, score, phase, date FROM leaderboard ORDER BY score DESC, date ASC LIMIT 10")
         rows = cursor.fetchall()
     
     leaderboard = []
@@ -199,7 +210,8 @@ async def get_scores():
         leaderboard.append({
             "name": r[0],
             "score": r[1],
-            "date": r[2]
+            "phase": r[2] if r[2] is not None else 1,
+            "date": r[3]
         })
     return leaderboard
 
@@ -210,7 +222,14 @@ class GameSession:
     WINDOW_SIZE = 7      # Janela maior para decisões mais estáveis
     CONFIRM_THRESHOLD = 4  # Exige mais consistência antes de confirmar
 
-    def __init__(self):
+    PHASE_CONFIGS = {
+        1: {"name": "Iniciante", "time_limit": 30, "show_image": True},
+        2: {"name": "Praticante", "time_limit": 15, "show_image": True},
+        3: {"name": "Mestre", "time_limit": 10, "show_image": False},
+    }
+
+    def __init__(self, phase: int = 1):
+        self.phase = max(1, min(3, int(phase)))
         self.score = 0
         self.streak = 0
         self.best_streak = 0
@@ -257,6 +276,8 @@ class GameSession:
         self.learning_target = None
         self.learning_streak = 0
         self.round += 1
+        cfg = self.PHASE_CONFIGS.get(self.phase, self.PHASE_CONFIGS[1])
+        # Todas as fases usam todas as letras igualmente
         self.current_target = random.choice(AVAILABLE_LETTERS)
         self.predictions_window.clear()
         self.confirmed = False
@@ -268,7 +289,10 @@ class GameSession:
             "total_rounds": self.total_rounds,
             "score": self.score,
             "streak": self.streak,
-            "time_limit": 30,
+            "phase": self.phase,
+            "phase_name": cfg["name"],
+            "time_limit": cfg["time_limit"],
+            "show_image": cfg["show_image"],
         }
 
     # ---------- timeout ----------
@@ -277,6 +301,7 @@ class GameSession:
             return None
         self.confirmed = True
         self.streak = 0
+        cfg = self.PHASE_CONFIGS.get(self.phase, self.PHASE_CONFIGS[1])
         return {
             "type": "result",
             "detected": None,
@@ -284,7 +309,7 @@ class GameSession:
             "is_correct": False,
             "score": self.score,
             "streak": 0,
-            "elapsed": 30.0,
+            "elapsed": float(cfg["time_limit"]),
             "timeout": True,
         }
 
@@ -307,8 +332,10 @@ class GameSession:
             elapsed = time.time() - self.round_start_time
 
             if is_correct:
-                speed_bonus = max(0, int((15 - elapsed) * 10))
+                cfg = self.PHASE_CONFIGS.get(self.phase, self.PHASE_CONFIGS[1])
+                speed_bonus = max(0, int((cfg["time_limit"] / 2 - elapsed) * 10))
                 streak_bonus = self.streak * 20
+                # Pontuação sem multiplicadores
                 self.score += 100 + speed_bonus + streak_bonus
                 self.streak += 1
                 self.best_streak = max(self.best_streak, self.streak)
@@ -345,6 +372,13 @@ async def websocket_endpoint(websocket: WebSocket):
             msg = json.loads(raw)
 
             if msg["type"] == "start":
+                phase = int(msg.get("phase", 1))
+                session.phase = max(1, min(3, phase))
+                session.score = 0
+                session.streak = 0
+                session.best_streak = 0
+                session.correct = 0
+                session.round = 0
                 challenge = session.new_challenge()
                 await websocket.send_json(challenge)
 
@@ -360,6 +394,7 @@ async def websocket_endpoint(websocket: WebSocket):
                             "correct": session.correct,
                             "best_streak": session.best_streak,
                             "rounds": session.total_rounds,
+                            "phase": session.phase,
                         }
                     )
                 else:

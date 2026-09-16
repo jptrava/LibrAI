@@ -18,6 +18,20 @@ let timeLimit = 30;
 let timeLeft = 30;
 let gameState = "menu"; // menu | learning | playing | feedback | gameover
 let currentMode = "learning";
+let selectedPhase = 1;
+let currentGameOverPhase = 1;
+
+const PHASE_NAMES = {
+    1: "Fase 1 🌱",
+    2: "Fase 2 ⚡",
+    3: "Fase 3 🔥"
+};
+
+const PHASE_FULL_NAMES = {
+    1: "Fase 1: Iniciante 🌱",
+    2: "Fase 2: Praticante ⚡",
+    3: "Fase 3: Mestre 🔥"
+};
 
 // ============================================================
 // 2. REFERÊNCIAS DOM
@@ -36,6 +50,8 @@ const hud = {
     streak: $("hud-streak"),
     roundStat: $("hud-round-stat"),
     streakStat: $("hud-streak-stat"),
+    phaseStat: $("hud-phase-stat"),
+    phase: $("hud-phase"),
 };
 
 const cam = {
@@ -52,6 +68,8 @@ const cam = {
 const challenge = {
     targetLetter: $("target-letter"),
     signReference: $("sign-reference"),
+    memoryBox: $("memory-challenge-box"),
+    signLabel: $("challenge-sign-label"),
     timerFill: $("timer-fill"),
     timerText: $("timer-text"),
     tipText: $("tip-text"),
@@ -308,9 +326,36 @@ function onLearningResult(msg) {
 function onChallenge(msg) {
     gameState = "playing";
 
+    if (msg.phase) {
+        selectedPhase = msg.phase;
+    }
+
+    if (hud.phase) {
+        hud.phase.textContent = PHASE_NAMES[selectedPhase] || `Fase ${selectedPhase}`;
+        hud.phase.className = `header-value phase-badge phase-${selectedPhase}`;
+    }
+
+    [1, 2, 3].forEach((p) => {
+        const btn = $(`btn-phase-${p}`);
+        if (btn) btn.classList.toggle("active", p === selectedPhase);
+    });
+
     challenge.targetLetter.textContent = msg.target;
     challenge.signReference.src = `/static/assets/images/signs/${msg.target}.png`;
     challenge.signReference.alt = `Exemplo do sinal da letra ${msg.target}`;
+
+    // Modo Memória (Fase 3: Sem imagem)
+    const showImage = msg.show_image !== false && selectedPhase !== 3;
+    if (challenge.signReference) {
+        challenge.signReference.classList.toggle("hidden", !showImage);
+    }
+    if (challenge.memoryBox) {
+        challenge.memoryBox.classList.toggle("hidden", showImage);
+    }
+    if (challenge.signLabel) {
+        challenge.signLabel.textContent = showImage ? "IMITE O SINAL" : "SINAL DA MEMÓRIA";
+    }
+
     hud.score.textContent = msg.score;
     hud.round.textContent = `${msg.round}/${msg.total_rounds}`;
     hud.streak.textContent = `${msg.streak} 🔥`;
@@ -325,9 +370,11 @@ function onChallenge(msg) {
     cam.stabDots.forEach((d) => d.classList.remove("filled"));
 
     // Reset tip
-    challenge.tipText.textContent = "Imite a posição mostrada na imagem.";
+    challenge.tipText.textContent = showImage
+        ? "Imite a posição mostrada na imagem."
+        : "🧠 MODO MEMÓRIA: Faça o sinal de cabeça sem imagem de referência!";
 
-    startTimer(msg.time_limit);
+    startTimer(msg.time_limit || 30);
     startSendingFrames();
 }
 
@@ -427,8 +474,13 @@ function onResult(msg) {
 
 // ----- Game Over -----
 function onGameOver(msg) {
+    if (!msg.phase) {
+        msg.phase = selectedPhase || 1;
+    }
+    currentGameOverPhase = msg.phase;
+    sessionStorage.setItem("handtracker-result", JSON.stringify(msg));
+
     if (!gameover.finalScore) {
-        sessionStorage.setItem("handtracker-result", JSON.stringify(msg));
         window.location.href = "/static/pages/gameover.html";
         return;
     }
@@ -437,6 +489,12 @@ function onGameOver(msg) {
     stopSendingFrames();
     stopTimer();
     stopCamera();
+
+    const phaseNameEl = $("final-phase-name");
+    if (phaseNameEl) {
+        phaseNameEl.textContent = PHASE_FULL_NAMES[currentGameOverPhase] || `Fase ${currentGameOverPhase}`;
+        phaseNameEl.className = `final-phase-name phase-${currentGameOverPhase}`;
+    }
 
     gameover.finalScore.textContent = msg.score;
     gameover.statCorrect.textContent = `${msg.correct}/${msg.rounds}`;
@@ -467,7 +525,6 @@ function onGameOver(msg) {
             });
         }, 500);
     }
-
 }
 
 // ============================================================
@@ -484,9 +541,13 @@ function stopSession() {
     gameState = "menu";
 }
 
-async function startGame() {
+async function startGame(phase = 1) {
+    if (phase) {
+        selectedPhase = Math.max(1, Math.min(3, parseInt(phase, 10) || 1));
+    }
+
     if (!$("screen-game")) {
-        window.location.href = "/static/pages/game.html?mode=challenge";
+        window.location.href = `/static/pages/game.html?mode=challenge&phase=${selectedPhase}`;
         return;
     }
 
@@ -581,13 +642,40 @@ function switchMode(mode) {
     learning.challengePanel.classList.toggle("hidden", mode !== "challenge");
     hud.roundStat.classList.toggle("hidden", mode === "learning");
     hud.streakStat.classList.toggle("hidden", mode === "learning");
+    if (hud.phaseStat) {
+        hud.phaseStat.classList.toggle("hidden", mode === "learning");
+    }
     learning.learningTab.classList.toggle("active", mode === "learning");
     learning.challengeTab.classList.toggle("active", mode === "challenge");
     if (mode === "learning" && ws && ws.readyState === WebSocket.OPEN) {
         send({ type: "learning_start", target: learning.target.value });
     } else if (mode === "challenge" && ws && ws.readyState === WebSocket.OPEN) {
-        send({ type: "start" });
+        send({ type: "start", phase: selectedPhase });
     }
+}
+
+function selectPhase(phase) {
+    selectedPhase = Math.max(1, Math.min(3, parseInt(phase, 10) || 1));
+
+    [1, 2, 3].forEach((p) => {
+        const btn = $(`btn-phase-${p}`);
+        if (btn) btn.classList.toggle("active", p === selectedPhase);
+    });
+
+    if (hud.phase) {
+        hud.phase.textContent = PHASE_NAMES[selectedPhase] || `Fase ${selectedPhase}`;
+        hud.phase.className = `header-value phase-badge phase-${selectedPhase}`;
+    }
+
+    if (currentMode === "challenge" && ws && ws.readyState === WebSocket.OPEN) {
+        stopSendingFrames();
+        stopTimer();
+        send({ type: "start", phase: selectedPhase });
+    }
+}
+
+function openLevels() {
+    window.location.href = "/static/pages/levels.html";
 }
 
 function restartGame() {
@@ -598,6 +686,33 @@ function restartGame() {
 // ============================================================
 // 10. LEADERBOARD
 // ============================================================
+let currentLeaderboardPhase = 1;
+
+function filterLeaderboard(phase, btn) {
+    currentLeaderboardPhase = Math.max(1, Math.min(3, parseInt(phase, 10) || 1));
+    document.querySelectorAll(".lb-tab").forEach(t => t.classList.remove("active"));
+    if (btn) {
+        btn.classList.add("active");
+    } else {
+        const tabEl = $(`lb-tab-${currentLeaderboardPhase}`);
+        if (tabEl) tabEl.classList.add("active");
+    }
+    showLeaderboard(currentLeaderboardPhase);
+}
+
+function escapeHtml(str) {
+    if (!str) return "";
+    return String(str).replace(/[&<>"']/g, function(m) {
+        return {
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        }[m];
+    });
+}
+
 async function saveScore() {
     const nameInput = document.getElementById("player-name");
     const name = nameInput ? nameInput.value.trim() : "";
@@ -607,16 +722,17 @@ async function saveScore() {
         return;
     }
 
-    const score = parseInt(gameover.finalScore.textContent, 10) || 0;
+    const score = parseInt(gameover.finalScore ? gameover.finalScore.textContent : "0", 10) || 0;
+    const phaseToSave = currentGameOverPhase || selectedPhase || 1;
 
     try {
         const res = await fetch("/api/scores", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ name, score })
+            body: JSON.stringify({ name, score, phase: phaseToSave })
         });
         if (res.ok) {
-            showLeaderboard();
+            window.location.href = `/static/pages/leaderboard.html?phase=${phaseToSave}`;
         } else {
             alert("Erro ao salvar pontuação.");
         }
@@ -626,33 +742,57 @@ async function saveScore() {
     }
 }
 
-async function showLeaderboard() {
+async function showLeaderboard(phase = null) {
+    phase = Math.max(1, Math.min(3, parseInt(phase, 10) || currentLeaderboardPhase || 1));
+    currentLeaderboardPhase = phase;
+
     if (!$("leaderboard-list")) {
-        window.location.href = "/static/pages/leaderboard.html";
+        window.location.href = `/static/pages/leaderboard.html?phase=${phase}`;
         return;
     }
 
     showScreen("leaderboard");
     const listEl = document.getElementById("leaderboard-list");
-    listEl.innerHTML = `<div class="spinner" style="margin: 0 auto;"></div>`;
+    listEl.innerHTML = `<div class="spinner" style="margin: 40px auto;"></div>`;
+
+    document.querySelectorAll(".lb-tab").forEach(t => t.classList.remove("active"));
+    const activeTab = $(`lb-tab-${phase}`);
+    if (activeTab) activeTab.classList.add("active");
 
     try {
-        const res = await fetch("/api/scores");
+        const url = `/api/scores?phase=${phase}`;
+        const res = await fetch(url);
         const data = await res.json();
 
         listEl.innerHTML = "";
-        if (data.length === 0) {
-            listEl.innerHTML = `<p style="color: var(--text-muted); padding: 20px;">Nenhuma pontuação ainda. Seja o primeiro!</p>`;
+        if (!data || data.length === 0) {
+            const phaseLabel = `na ${PHASE_NAMES[phase] || `Fase ${phase}`}`;
+            listEl.innerHTML = `<p style="color: var(--text-muted); padding: 30px;">Nenhuma pontuação registrada ${phaseLabel}. Seja o primeiro!</p>`;
             return;
         }
 
         data.forEach((item, index) => {
-            const date = new Date(item.date).toLocaleDateString();
+            let date = "";
+            if (item.date) {
+                try {
+                    const d = new Date(item.date.replace(" ", "T"));
+                    date = !isNaN(d.getTime()) ? d.toLocaleDateString("pt-BR") : item.date.split(" ")[0];
+                } catch (e) {
+                    date = item.date;
+                }
+            }
+            const itemPhase = item.phase || phase;
+            const phaseBadge = `<span class="lb-phase-badge phase-${itemPhase}">${PHASE_NAMES[itemPhase] || `Fase ${itemPhase}`}</span>`;
+
             const el = document.createElement("div");
             el.className = "leaderboard-item";
             el.innerHTML = `
                 <span class="lb-rank">#${index + 1}</span>
-                <span class="lb-name">${item.name} <span style="font-size:0.7rem; color:var(--text-dim); margin-left: 8px;">${date}</span></span>
+                <span class="lb-name">
+                    ${escapeHtml(item.name)} 
+                    ${phaseBadge}
+                    <span class="lb-date">${date}</span>
+                </span>
                 <span class="lb-score">${item.score}</span>
             `;
             listEl.appendChild(el);
@@ -660,7 +800,7 @@ async function showLeaderboard() {
 
     } catch (err) {
         console.error(err);
-        listEl.innerHTML = `<p style="color: var(--error);">Erro ao carregar ranking.</p>`;
+        listEl.innerHTML = `<p style="color: var(--error); padding: 20px;">Erro ao carregar ranking.</p>`;
     }
 }
 
@@ -781,9 +921,14 @@ function animateValue(el, newValue) {
 console.log("[HandTracker Web] App carregado. Pronto para jogar!");
 
 if ($("screen-game")) {
-    const mode = new URLSearchParams(window.location.search).get("mode") || "learning";
+    const params = new URLSearchParams(window.location.search);
+    const mode = params.get("mode") || "learning";
+    const phaseParam = params.get("phase");
+    if (phaseParam) {
+        selectedPhase = Math.max(1, Math.min(3, parseInt(phaseParam, 10) || 1));
+    }
     if (mode === "challenge") {
-        startGame();
+        startGame(selectedPhase);
     } else {
         startLearning();
     }
@@ -793,16 +938,25 @@ if ($("screen-gameover")) {
     const result = sessionStorage.getItem("handtracker-result");
     if (result) {
         const message = JSON.parse(result);
-        gameover.finalScore.textContent = message.score;
-        gameover.statCorrect.textContent = `${message.correct}/${message.rounds}`;
-        gameover.statStreak.textContent = message.best_streak;
-        gameover.statAccuracy.textContent = message.rounds > 0
-            ? `${Math.round((message.correct / message.rounds) * 100)}%`
-            : "0%";
-        sessionStorage.removeItem("handtracker-result");
+        currentGameOverPhase = message.phase || 1;
+        const phaseNameEl = $("final-phase-name");
+        if (phaseNameEl) {
+            phaseNameEl.textContent = PHASE_FULL_NAMES[currentGameOverPhase] || `Fase ${currentGameOverPhase}`;
+            phaseNameEl.className = `final-phase-name phase-${currentGameOverPhase}`;
+        }
+        if (gameover.finalScore) gameover.finalScore.textContent = message.score;
+        if (gameover.statCorrect) gameover.statCorrect.textContent = `${message.correct}/${message.rounds}`;
+        if (gameover.statStreak) gameover.statStreak.textContent = message.best_streak;
+        if (gameover.statAccuracy) {
+            gameover.statAccuracy.textContent = message.rounds > 0
+                ? `${Math.round((message.correct / message.rounds) * 100)}%`
+                : "0%";
+        }
     }
 }
 
 if ($("leaderboard-list")) {
-    showLeaderboard();
+    const p = new URLSearchParams(window.location.search).get("phase");
+    const initialPhase = p ? parseInt(p, 10) : 1;
+    showLeaderboard(initialPhase);
 }

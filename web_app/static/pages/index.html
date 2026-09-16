@@ -11,8 +11,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap"
         rel="stylesheet" />
-    <link rel="stylesheet" href="/static/css/style.css?v=35" />
-    <link rel="stylesheet" href="/static/css/menu.css?v=35" />
+    <link rel="stylesheet" href="/static/css/style.css?v=45" />
+    <link rel="stylesheet" href="/static/css/menu.css?v=45" />
 </head>
 
 <body>
@@ -43,12 +43,12 @@
                         <span class="btn-icon">✨</span> APRENDER SINAIS
                     </button>
 
-                    <button class="btn-secondary" onclick="startGame()">
+                    <button class="btn-secondary" onclick="openLevels()">
                         <span class="btn-icon">🎯</span> MODO DESAFIO
                     </button>
 
-                    <button class="btn-secondary" onclick="showLeaderboard()">
-                        <span class="btn-icon">🏆</span> RANKING GLOBAL
+                    <button class="btn-secondary" onclick="showLeaderboard(1)">
+                        <span class="btn-icon">🏆</span> RANKING POR FASE
                     </button>
                 </div>
 
@@ -205,7 +205,7 @@
                         O aplicativo implementa o conceito de <em>"learning by doing"</em> (aprender fazendo). Possui um algoritmo de <span class="detail-highlight">estabilidade temporal</span> com janela de confirmação que impede falsos positivos durante a movimentação dos dedos.
                     </p>
                     <p class="detail-card-desc">
-                        O usuário pode navegar pelo <strong>Modo Aprendizado</strong> (com imagens anatômicas de referência de A a Y) ou testar sua agilidade no <strong>Modo Desafio</strong>, competindo por pontuações com bônus de velocidade e salvando seu recorde no Ranking Global.
+                        O usuário pode navegar pelo <strong>Modo Aprendizado</strong> (com imagens anatômicas de referência de A a Y) ou testar sua agilidade no <strong>Modo Desafio dividido em 3 Fases</strong>: <em>Fase 1: Iniciante (30s com imagem)</em>, <em>Fase 2: Praticante (15s com imagem)</em> e o desafiador <em>Fase 3: Mestre (10s no Modo Memória, sem imagem de referência)</em>, disputando o topo do Ranking em cada nível.
                     </p>
                 </div>
             </div>
@@ -247,7 +247,7 @@
 
     <!-- Confetti (CDN leve) -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-    <script src="/static/js/app.js?v=35"></script>
+    <script src="/static/js/app.js?v=45"></script>
 </body>
 
 </html>

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LibrAI | Escolha o Nível do Desafio</title>
+    <meta name="description" content="Escolha seu nível no desafio de Libras: Nível 1 Iniciante, Nível 2 Praticante ou Nível 3 Mestre no Modo Memória." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/css/style.css?v=60" />
+    <link rel="stylesheet" href="/static/css/levels.css?v=60" />
+</head>
+<body>
+    <div class="levels-bg-glow"></div>
+
+    <main class="levels-container">
+        <!-- Top Navigation -->
+        <header class="levels-topbar">
+            <a href="/" class="btn-back-home" title="Voltar à página inicial">
+                <span class="back-arrow">←</span>
+                <span>VOLTAR AO MENU</span>
+            </a>
+            <button class="btn-ghost-ranking" onclick="showLeaderboard(1)">
+                <span class="btn-icon">🏆</span>
+                <span>VER RANKING POR NÍVEL</span>
+            </button>
+        </header>
+
+        <!-- Header Titles -->
+        <div class="levels-header">
+            <div class="tech-pill">
+                <span class="tech-pill-dot"></span>
+                <span>Gamificação & Desafio Biométrico</span>
+            </div>
+            <h1 class="levels-title">ESCOLHA SEU <span class="accent">NÍVEL</span></h1>
+            <p class="levels-subtitle">
+                Selecione a dificuldade ideal para seu ritmo. Cada nível possui tempo de resposta e exigências visuais diferentes.
+            </p>
+        </div>
+
+        <!-- 3 Level Cards Grid -->
+        <div class="levels-grid">
+            <!-- NÍVEL 1: INICIANTE -->
+            <div class="level-card level-card-1" onclick="playLevel(1)">
+                <div class="level-card-tag tag-level-1">RECOMENDADO</div>
+                
+                <div class="level-icon-wrapper icon-1">
+                    <span class="level-emoji">🌱</span>
+                </div>
+
+                <div class="level-header-info">
+                    <span class="level-number">NÍVEL 01</span>
+                    <h2 class="level-name">Iniciante</h2>
+                </div>
+
+                <div class="level-badge-time time-1">
+                    <span class="time-icon">⏱️</span>
+                    <span class="time-val">30 segundos</span>
+                    <span class="time-sub">por sinal</span>
+                </div>
+
+                <ul class="level-features">
+                    <li>
+                        <span class="feat-check">✓</span>
+                        <span><strong>Imagem Guia:</strong> Mostra o sinal correto na tela</span>
+                    </li>
+                    <li>
+                        <span class="feat-check">✓</span>
+                        <span><strong>Tempo Amplo:</strong> Ideal para praticar com calma</span>
+                    </li>
+                    <li>
+                        <span class="feat-check">✓</span>
+                        <span><strong>21 Letras:</strong> Todo o alfabeto suportado</span>
+                    </li>
+                    <li>
+                        <span class="feat-check">✓</span>
+                        <span>Pontuação padrão com bônus de agilidade</span>
+                    </li>
+                </ul>
+
+                <button type="button" class="btn-level-play btn-play-1" onclick="event.stopPropagation(); playLevel(1)">
+                    <span>JOGAR NÍVEL 1</span>
+                    <span class="play-arrow">›</span>
+                </button>
+            </div>
+
+            <!-- NÍVEL 2: PRATICANTE -->
+            <div class="level-card level-card-2" onclick="playLevel(2)">
+                <div class="level-card-tag tag-level-2">RITMO RÁPIDO</div>
+
+                <div class="level-icon-wrapper icon-2">
+                    <span class="level-emoji">⚡</span>
+                </div>
+
+                <div class="level-header-info">
+                    <span class="level-number">NÍVEL 02</span>
+                    <h2 class="level-name">Praticante</h2>
+                </div>
+
+                <div class="level-badge-time time-2">
+                    <span class="time-icon">⏱️</span>
+                    <span class="time-val">15 segundos</span>
+                    <span class="time-sub">por sinal</span>
+                </div>
+
+                <ul class="level-features">
+                    <li>
+                        <span class="feat-check">✓</span>
+                        <span><strong>Imagem Guia:</strong> Referência anatômica presente</span>
+                    </li>
+                    <li>
+                        <span class="feat-check">⚡</span>
+                        <span><strong>2x Mais Rápido:</strong> Teste seus reflexos</span>
+                    </li>
+                    <li>
+                        <span class="feat-check">✓</span>
+                        <span><strong>21 Letras:</strong> Todo o alfabeto suportado</span>
+                    </li>
+                    <li>
+                        <span class="feat-check">✓</span>
+                        <span>Bônus maior para sequências firmes</span>
+                    </li>
+                </ul>
+
+                <button type="button" class="btn-level-play btn-play-2" onclick="event.stopPropagation(); playLevel(2)">
+                    <span>JOGAR NÍVEL 2</span>
+                    <span class="play-arrow">›</span>
+                </button>
+            </div>
+
+            <!-- NÍVEL 3: MESTRE (MODO MEMÓRIA) -->
+            <div class="level-card level-card-3 featured-card" onclick="playLevel(3)">
+                <div class="level-card-tag tag-level-3">🧠 MODO MEMÓRIA • EXPERT</div>
+
+                <div class="level-icon-wrapper icon-3">
+                    <span class="level-emoji">🔥</span>
+                </div>
+
+                <div class="level-header-info">
+                    <span class="level-number">NÍVEL 03</span>
+                    <h2 class="level-name">Mestre</h2>
+                </div>
+
+                <div class="level-badge-time time-3">
+                    <span class="time-icon">⏱️</span>
+                    <span class="time-val">10 segundos</span>
+                    <span class="time-sub">sem imagem!</span>
+                </div>
+
+                <ul class="level-features">
+                    <li class="feat-memory">
+                        <span class="feat-check">🚫</span>
+                        <span><strong>SEM IMAGEM GUIA:</strong> Faça o sinal de cabeça</span>
+                    </li>
+                    <li>
+                        <span class="feat-check">🧠</span>
+                        <span><strong>Memória Muscular:</strong> Domínio real da Libras</span>
+                    </li>
+                    <li>
+                        <span class="feat-check">⚡</span>
+                        <span><strong>10s Ultrarrápidos:</strong> Velocidade máxima</span>
+                    </li>
+                    <li>
+                        <span class="feat-check">🏆</span>
+                        <span>Maior prestígio no Ranking Global</span>
+                    </li>
+                </ul>
+
+                <button type="button" class="btn-level-play btn-play-3" onclick="event.stopPropagation(); playLevel(3)">
+                    <span>JOGAR NÍVEL 3</span>
+                    <span class="play-arrow">›</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Seção Detalhada: Comparativo & Regras de Pontuação -->
+        <section class="levels-details-section">
+            <div class="levels-section-header">
+                <div class="tech-pill">
+                    <span class="tech-pill-dot"></span>
+                    <span>Regras & Critérios Técnicos</span>
+                </div>
+                <h3 class="section-title">Tabela Comparativa dos Níveis</h3>
+                <p class="section-subtitle">Entenda as diferenças entre cada nível para escolher o desafio ideal para você.</p>
+            </div>
+
+            <!-- Tabela Comparativa Estilizada -->
+            <div class="table-responsive-wrapper">
+                <table class="levels-comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Critério</th>
+                            <th class="col-lvl-1">🌱 Nível 1: Iniciante</th>
+                            <th class="col-lvl-2">⚡ Nível 2: Praticante</th>
+                            <th class="col-lvl-3">🔥 Nível 3: Mestre</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Tempo por Letra</strong></td>
+                            <td class="col-lvl-1">30 segundos</td>
+                            <td class="col-lvl-2">15 segundos</td>
+                            <td class="col-lvl-3 highlight-red">10 segundos (Ultrarrápido)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Imagem do Sinal</strong></td>
+                            <td class="col-lvl-1">Guia Anatômico Visível</td>
+                            <td class="col-lvl-2">Guia Anatômico Visível</td>
+                            <td class="col-lvl-3 highlight-red">Sem Imagem (Modo Memória)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Letras Suportadas</strong></td>
+                            <td class="col-lvl-1">21 Letras (A a Y)</td>
+                            <td class="col-lvl-2">21 Letras (A a Y)</td>
+                            <td class="col-lvl-3">21 Letras (A a Y)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Multiplicadores</strong></td>
+                            <td class="col-lvl-1">Sem multiplicadores (1x)</td>
+                            <td class="col-lvl-2">Sem multiplicadores (1x)</td>
+                            <td class="col-lvl-3">Sem multiplicadores (1x)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Bônus de Velocidade</strong></td>
+                            <td class="col-lvl-1">Até 150 pontos extras</td>
+                            <td class="col-lvl-2">Até 75 pontos extras</td>
+                            <td class="col-lvl-3">Até 50 pontos extras</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Foco Pedagógico</strong></td>
+                            <td class="col-lvl-1">Fixação da posição dos dedos</td>
+                            <td class="col-lvl-2">Transição rápida entre sinais</td>
+                            <td class="col-lvl-3">Memória muscular e reflexo puro</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Grid de 3 Guias Práticos -->
+            <div class="guide-cards-grid">
+                <div class="guide-card">
+                    <div class="guide-card-icon">🎯</div>
+                    <h4>Como Funciona a Pontuação</h4>
+                    <p>Cada sinal correto rende <strong>100 pontos base</strong>. Confirmar antes da metade do tempo concede um <strong>bônus de velocidade</strong>. Acertos em sequência aumentam seu streak com <strong>+20 pontos extras</strong> por rodada consecutiva!</p>
+                </div>
+
+                <div class="guide-card">
+                    <div class="guide-card-icon">🧠</div>
+                    <h4>O Desafio do Modo Memória</h4>
+                    <p>No Nível 3, a tela não exibe a ilustração do alfabeto. O nome da letra é apresentado e você tem apenas 10 segundos para lembrar da configuração de mão e executá-la com estabilidade.</p>
+                </div>
+
+                <div class="guide-card">
+                    <div class="guide-card-icon">🏆</div>
+                    <h4>Ranking Exclusivo por Nível</h4>
+                    <p>Suas pontuações são salvas no banco de dados SQLite com a etiqueta da fase jogada. Na tela de Ranking, você pode alternar as abas para ver os recordistas específicos de cada nível!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Rodapé da Seleção -->
+        <footer class="levels-footer">
+            <div class="levels-tip-box">
+                <span class="tip-icon">💡</span>
+                <span><strong>Dica:</strong> Comece no Nível 1 para calibrar sua câmera e avance para os níveis mais rápidos quando sentir que o tempo está sobrando!</span>
+            </div>
+        </footer>
+    </main>
+
+    <script src="/static/js/app.js?v=60"></script>
+    <script>
+        function playLevel(level) {
+            window.location.href = '/static/pages/game.html?mode=challenge&phase=' + level;
+        }
+    </script>
+</body>
+</html>

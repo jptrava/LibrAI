@@ -21,7 +21,6 @@ __pycache__/
 # Logs e Modelos Temporários
 *.log
 checkpoint/
-scores.db
 
 # Datasets processados (muito grandes para GitHub)
 landmarks_dataset.csv

@@ -1395,21 +1395,30 @@ body::after {
     text-transform: uppercase;
 }
 
-.phase-1,
+.phase-1 {
+    color: #00f5a0;
+}
+
 .phase-badge.phase-1 {
     background: rgba(0, 245, 160, 0.15);
     color: #00f5a0;
     border: 1px solid rgba(0, 245, 160, 0.35);
 }
 
-.phase-2,
+.phase-2 {
+    color: #00f2fe;
+}
+
 .phase-badge.phase-2 {
     background: rgba(0, 242, 254, 0.15);
     color: #00f2fe;
     border: 1px solid rgba(0, 242, 254, 0.35);
 }
 
-.phase-3,
+.phase-3 {
+    color: #ff6b6b;
+}
+
 .phase-badge.phase-3 {
     background: rgba(255, 107, 107, 0.15);
     color: #ff6b6b;
@@ -1667,21 +1676,33 @@ body::after {
 }
 
 .final-phase-name {
-    font-size: 1rem;
+    font-size: 0.95rem;
     font-weight: 900;
     color: var(--accent);
+    border: none !important;
+    background: transparent !important;
+    text-decoration: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
 }
 
 .final-phase-name.phase-1 {
-    color: #00f5a0;
+    color: #00f5a0 !important;
+    border: none !important;
+    background: transparent !important;
 }
 
 .final-phase-name.phase-2 {
-    color: #00f2fe;
+    color: #00f2fe !important;
+    border: none !important;
+    background: transparent !important;
 }
 
 .final-phase-name.phase-3 {
-    color: #ff6b6b;
+    color: #ff6b6b !important;
+    border: none !important;
+    background: transparent !important;
 }
 
 /* ============================================================

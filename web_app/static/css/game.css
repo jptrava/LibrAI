@@ -115,10 +115,10 @@ body {
 
 /* Card do Desafio — Mais espaçoso verticalmente e com imagem maior */
 .challenge-card {
-    padding: clamp(16px, 2.6vh, 26px) clamp(16px, 1.8vw, 22px);
-    gap: clamp(8px, 1.3vh, 14px);
+    padding: clamp(20px, 3vh, 32px) clamp(16px, 1.8vw, 24px);
+    gap: clamp(10px, 1.6vh, 16px);
     border-radius: var(--radius-lg);
-    min-height: clamp(260px, 36vh, 320px);
+    min-height: clamp(320px, 42vh, 380px);
     justify-content: center;
 }
 
@@ -128,13 +128,13 @@ body {
 }
 
 .sign-reference {
-    width: min(100%, clamp(140px, 21vh, 195px));
-    max-height: clamp(140px, 21vh, 195px);
+    width: min(100%, clamp(170px, 24vh, 210px));
+    max-height: clamp(170px, 24vh, 210px);
     aspect-ratio: 1;
 }
 
 .memory-challenge-box {
-    padding: clamp(16px, 2.4vh, 26px) 16px;
+    padding: clamp(24px, 3.5vh, 36px) 16px;
     box-shadow: none !important;
 }
 
@@ -143,8 +143,9 @@ body {
 }
 
 .target-letter {
-    font-size: clamp(2.5rem, 4.6vh, 3.6rem);
+    font-size: clamp(2.8rem, 5vh, 4rem);
     line-height: 1;
+    margin-top: 2px;
 }
 
 .timer-container {

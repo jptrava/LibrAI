@@ -1,10 +1,198 @@
-/* Estilos exclusivos da tela de resultado */
+/* ============================================================
+   ESTILOS EXCLUSIVOS DA TELA DE RESULTADO (GAME OVER)
+   Sem scrollbars e com layout 100% responsivo para evitar cortes
+   ============================================================ */
+
+html,
+body {
+    height: 100% !important;
+    overflow: hidden !important;
+}
+
+#screen-gameover {
+    height: 100% !important;
+    max-height: 100vh !important;
+    overflow: hidden !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+}
+
+#screen-gameover::-webkit-scrollbar {
+    display: none !important;
+}
+
 .gameover-container {
-    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    justify-content: safe center;
+    min-height: 100%;
+    max-height: 100vh;
+    padding: clamp(14px, 2.5vh, 26px) 20px clamp(12px, 2vh, 22px);
+    text-align: center;
+    gap: clamp(8px, 1.4vh, 14px);
+    max-width: 580px;
+    margin: 0 auto;
+    box-sizing: border-box;
+    overflow: hidden !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+}
+
+.gameover-container::-webkit-scrollbar {
+    display: none !important;
+}
+
+/* Título superior nunca cortado */
+.gameover-title {
+    font-size: clamp(1.8rem, 3.8vw, 2.4rem);
+    font-weight: 900;
+    letter-spacing: 2px;
+    line-height: 1.25;
+    padding: 2px 8px;
+    margin: 0;
+    background: var(--cyber-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    flex-shrink: 0;
+}
+
+/* Badge de fase compacto */
+.final-phase-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.7);
+    padding: 5px 16px;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--border-subtle);
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.final-phase-label {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+}
+
+.final-phase-name {
+    font-size: 0.92rem;
+    font-weight: 900;
+}
+
+/* Pontuação Final com altura controlada */
+.final-score-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    margin: 2px 0;
+    flex-shrink: 0;
+}
+
+.final-score-label {
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 2.5px;
+    color: var(--text-dim);
+}
+
+.final-score {
+    font-size: clamp(2.8rem, 6.5vh, 4rem);
+    font-weight: 900;
+    background: linear-gradient(135deg, #00f2fe 0%, #00f5a0 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.05;
+    filter: drop-shadow(0 0 25px var(--accent-glow));
+}
+
+/* Cards de estatísticas compactos */
+.final-stats {
+    display: flex;
+    gap: 12px;
+    margin: 2px 0 6px;
+    width: 100%;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.final-stat {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 8px 12px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    backdrop-filter: blur(16px);
+}
+
+.final-stat-value {
+    font-size: 1.45rem;
+    font-weight: 900;
+    color: var(--accent);
+    line-height: 1.1;
+}
+
+.final-stat-label {
+    font-size: 0.68rem;
+    color: var(--text-secondary);
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+/* Formulário de Salvar Pontuação */
+.save-score-form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    max-width: 320px;
+    flex-shrink: 0;
+}
+
+.input-name {
+    width: 100%;
+    padding: 10px 18px;
+    font-family: var(--font);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-medium);
+    border-radius: var(--radius-full);
+    outline: none;
+    text-align: center;
+    transition: var(--transition-smooth);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.input-name:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 20px var(--accent-glow);
+    background: rgba(15, 23, 42, 0.85);
+}
+
+.gameover-container .btn-primary,
+.gameover-container .btn-secondary {
+    width: 100%;
+    padding: 10px 22px;
+    font-size: 0.88rem;
+    letter-spacing: 1px;
+    border-radius: var(--radius-full);
 }
 
 .gameover-restart {
     flex-shrink: 0;
+    max-width: 320px;
 }
 
 /* Oculta qualquer emoji, trofeu ou wrapper decorativo no fim de jogo */
@@ -13,4 +201,32 @@
 .gameover-trophy-svg,
 .trophy-badge {
     display: none !important;
+}
+
+/* Telas ultra baixas (ex: celular deitado ou janela muito reduzida) */
+@media (max-height: 520px) {
+    .gameover-container {
+        justify-content: flex-start !important;
+        overflow-y: auto !important;
+        padding-top: 12px !important;
+        padding-bottom: 12px !important;
+        gap: 6px !important;
+    }
+    .gameover-title {
+        font-size: 1.6rem !important;
+    }
+    .final-score {
+        font-size: 2.4rem !important;
+    }
+    .final-stat {
+        padding: 5px 8px !important;
+    }
+    .final-stat-value {
+        font-size: 1.15rem !important;
+    }
+    .input-name,
+    .gameover-container .btn-primary,
+    .gameover-container .btn-secondary {
+        padding: 8px 16px !important;
+    }
 }

@@ -1127,12 +1127,22 @@ body::after {
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    justify-content: safe center;
     min-height: 100%;
-    padding: 40px 24px;
+    max-height: 100vh;
+    padding: clamp(14px, 2.5vh, 26px) 20px clamp(12px, 2vh, 22px);
     text-align: center;
-    gap: 20px;
-    max-width: 600px;
+    gap: clamp(8px, 1.4vh, 14px);
+    max-width: 580px;
     margin: 0 auto;
+    box-sizing: border-box;
+    overflow: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.gameover-container::-webkit-scrollbar {
+    display: none;
 }
 
 .gameover-emoji,
@@ -1154,45 +1164,51 @@ body::after {
 }
 
 .gameover-title {
-    font-size: 2.8rem;
+    font-size: clamp(1.8rem, 3.8vw, 2.4rem);
     font-weight: 900;
-    letter-spacing: 3px;
+    letter-spacing: 2px;
+    line-height: 1.25;
+    padding: 2px 8px;
+    margin: 0;
     background: var(--cyber-gradient);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
+    flex-shrink: 0;
 }
 
 .final-score-container {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
-    margin: 8px 0;
+    gap: 2px;
+    margin: 2px 0;
+    flex-shrink: 0;
 }
 
 .final-score-label {
-    font-size: 0.75rem;
+    font-size: 0.7rem;
     font-weight: 800;
-    letter-spacing: 3px;
+    letter-spacing: 2.5px;
     color: var(--text-dim);
 }
 
 .final-score {
-    font-size: 5.5rem;
+    font-size: clamp(2.8rem, 6.5vh, 4rem);
     font-weight: 900;
     background: linear-gradient(135deg, #00f2fe 0%, #00f5a0 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
-    line-height: 1;
-    filter: drop-shadow(0 0 35px var(--accent-glow));
+    line-height: 1.05;
+    filter: drop-shadow(0 0 25px var(--accent-glow));
 }
 
 .final-stats {
     display: flex;
-    gap: 16px;
-    margin: 12px 0 24px;
+    gap: 12px;
+    margin: 2px 0 6px;
     width: 100%;
     justify-content: center;
+    flex-shrink: 0;
 }
 
 .final-stat {
@@ -1200,8 +1216,8 @@ body::after {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
-    padding: 18px 14px;
+    gap: 3px;
+    padding: 8px 12px;
     background: var(--bg-surface);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
@@ -1209,13 +1225,14 @@ body::after {
 }
 
 .final-stat-value {
-    font-size: 1.8rem;
+    font-size: 1.45rem;
     font-weight: 900;
     color: var(--accent);
+    line-height: 1.1;
 }
 
 .final-stat-label {
-    font-size: 0.72rem;
+    font-size: 0.68rem;
     color: var(--text-secondary);
     font-weight: 700;
     letter-spacing: 1px;
@@ -1226,16 +1243,17 @@ body::after {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 14px;
+    gap: 8px;
     width: 100%;
-    max-width: 340px;
+    max-width: 320px;
+    flex-shrink: 0;
 }
 
 .input-name {
     width: 100%;
-    padding: 16px 22px;
+    padding: 10px 18px;
     font-family: var(--font);
-    font-size: 1.1rem;
+    font-size: 0.95rem;
     font-weight: 700;
     color: var(--text-primary);
     background: var(--bg-surface);
@@ -1244,12 +1262,12 @@ body::after {
     outline: none;
     text-align: center;
     transition: var(--transition-smooth);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
 }
 
 .input-name:focus {
     border-color: var(--accent);
-    box-shadow: 0 0 25px var(--accent-glow);
+    box-shadow: 0 0 20px var(--accent-glow);
     background: rgba(15, 23, 42, 0.85);
 }
 

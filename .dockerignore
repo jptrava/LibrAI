@@ -1,0 +1,13 @@
+.git
+.venv
+venv311
+dataset
+desktop
+training
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.env
+.gitignore
+README.md

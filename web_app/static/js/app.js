@@ -22,16 +22,49 @@ let selectedPhase = 1;
 let currentGameOverPhase = 1;
 
 const PHASE_NAMES = {
-    1: "Fase 1 🌱",
-    2: "Fase 2 ⚡",
-    3: "Fase 3 🔥"
+    1: "Fase 1",
+    2: "Fase 2",
+    3: "Fase 3"
 };
 
 const PHASE_FULL_NAMES = {
-    1: "Fase 1: Iniciante 🌱",
-    2: "Fase 2: Praticante ⚡",
-    3: "Fase 3: Mestre 🔥"
+    1: "Fase 1: Iniciante",
+    2: "Fase 2: Praticante",
+    3: "Fase 3: Mestre"
 };
+
+const PHASE_ICONS = {
+    1: "Compass",
+    2: "Zap",
+    3: "Brain"
+};
+
+function renderLucideIcon(iconName, extraClass = "", size = 20) {
+    if (window.lucide && window.lucide.icons) {
+        const pascal = iconName.charAt(0).toUpperCase() + iconName.slice(1).replace(/-([a-z0-9])/g, (g) => g[1].toUpperCase());
+        const iconDef = window.lucide.icons[pascal] || window.lucide.icons[iconName];
+        if (iconDef && typeof window.lucide.createElement === "function") {
+            try {
+                const el = window.lucide.createElement(iconDef, {
+                    class: `lucide-icon ${extraClass}`.trim(),
+                    width: size,
+                    height: size,
+                    strokeWidth: 2
+                });
+                return el.outerHTML;
+            } catch (e) {
+                console.warn("Lucide render error:", e);
+            }
+        }
+    }
+    return "";
+}
+
+function refreshLucideIcons() {
+    if (window.lucide && typeof window.lucide.createIcons === "function") {
+        window.lucide.createIcons();
+    }
+}
 
 // ============================================================
 // 2. REFERÊNCIAS DOM
@@ -151,7 +184,7 @@ async function startCamera() {
         cam.loading.classList.add("hidden");
     } catch (err) {
         cam.loading.innerHTML = `
-            <span style="font-size:2rem">📷</span>
+            <span class="icon-lvl-3">${renderLucideIcon("CameraOff", "", 36)}</span>
             <span>Não foi possível acessar a câmera</span>
             <span style="font-size:0.8rem; color:var(--text-dim)">${err.message}</span>
         `;
@@ -302,9 +335,9 @@ function onLearningReady(msg) {
 
 function onLearningResult(msg) {
     if (msg.mastered) {
-        learning.progress.textContent = "✨ Sinal dominado!";
+        learning.progress.innerHTML = `${renderLucideIcon("Sparkles", "icon-sparkle", 16)} <span>Sinal dominado!</span>`;
         learning.progress.classList.add("complete");
-        learning.status.innerHTML = `<span class="tip-icon">🎉</span><span>Parabéns! Você dominou o sinal da letra <strong>${msg.target}</strong> com estabilidade!</span>`;
+        learning.status.innerHTML = `<span class="tip-icon">${renderLucideIcon("CheckCircle2", "icon-lvl-1", 18)}</span><span>Parabéns! Você dominou o sinal da letra <strong>${msg.target}</strong> com estabilidade!</span>`;
         learning.status.classList.add("learning-success");
         if (typeof confetti === "function") {
             confetti({
@@ -318,7 +351,7 @@ function onLearningResult(msg) {
     } else {
         learning.progress.textContent = `${msg.progress}/3 acertos estáveis`;
         learning.progress.classList.remove("complete");
-        learning.status.innerHTML = `<span class="tip-icon">💡</span><span>Mantenha a mão firme imitando o sinal da imagem (${msg.progress}/3).</span>`;
+        learning.status.innerHTML = `<span class="tip-icon">${renderLucideIcon("Lightbulb", "icon-gold", 18)}</span><span>Mantenha a mão firme imitando o sinal da imagem (${msg.progress}/3).</span>`;
     }
 }
 
@@ -358,10 +391,10 @@ function onChallenge(msg) {
 
     hud.score.textContent = msg.score;
     hud.round.textContent = `${msg.round}/${msg.total_rounds}`;
-    hud.streak.textContent = `${msg.streak} 🔥`;
+    hud.streak.innerHTML = `${msg.streak} <span class="streak-label">COMBO</span>`;
 
     // Reset UI da predição
-    cam.liveIcon.textContent = "✋";
+    cam.liveIcon.innerHTML = renderLucideIcon("Hand", "", 18);
     cam.liveLabel.textContent = "Mostre sua mão";
     cam.liveConfidence.textContent = "";
     cam.predictionBadge.classList.remove("detected");
@@ -370,9 +403,9 @@ function onChallenge(msg) {
     cam.stabDots.forEach((d) => d.classList.remove("filled"));
 
     // Reset tip
-    challenge.tipText.textContent = showImage
-        ? "Imite a posição mostrada na imagem."
-        : "🧠 MODO MEMÓRIA: Faça o sinal de cabeça sem imagem de referência!";
+    challenge.tipText.innerHTML = showImage
+        ? "Imite a posição anatômica mostrada no visor."
+        : "<strong>MODO MEMÓRIA:</strong> Faça o sinal de cabeça sem imagem de referência!";
 
     startTimer(msg.time_limit || 30);
     startSendingFrames();
@@ -388,7 +421,7 @@ function onPrediction(msg) {
     }
 
     if (!msg.hand_detected) {
-        cam.liveIcon.textContent = "✋";
+        cam.liveIcon.innerHTML = renderLucideIcon("Hand", "", 18);
         cam.liveLabel.textContent = "Mostre sua mão";
         cam.liveConfidence.textContent = "";
         cam.predictionBadge.classList.remove("detected");
@@ -397,12 +430,12 @@ function onPrediction(msg) {
     }
 
     if (msg.label) {
-        cam.liveIcon.textContent = "🔤";
+        cam.liveIcon.innerHTML = renderLucideIcon("Sparkles", "icon-lvl-1", 18);
         cam.liveLabel.textContent = msg.label;
         cam.liveConfidence.textContent = msg.confidence + "%";
         cam.predictionBadge.classList.add("detected");
     } else {
-        cam.liveIcon.textContent = "🤔";
+        cam.liveIcon.innerHTML = renderLucideIcon("Scan", "icon-gold", 18);
         cam.liveLabel.textContent = "Sinal fraco";
         cam.liveConfidence.textContent = msg.confidence + "%";
         cam.predictionBadge.classList.remove("detected");
@@ -424,14 +457,24 @@ function onResult(msg) {
 
     // Atualiza HUD
     animateValue(hud.score, msg.score);
-    hud.streak.textContent = `${msg.streak} 🔥`;
+    hud.streak.innerHTML = `${msg.streak} <span class="streak-label">COMBO</span>`;
     popElement(hud.score);
 
     // Monta feedback card
     feedback.card.classList.remove("correct", "wrong");
+    const emojiEl = document.getElementById("feedback-emoji");
+    if (emojiEl) {
+        emojiEl.textContent = "";
+        emojiEl.innerHTML = "";
+        try { emojiEl.remove(); } catch (e) {}
+    }
+    if (feedback.emoji) {
+        feedback.emoji.textContent = "";
+        feedback.emoji.innerHTML = "";
+        try { feedback.emoji.remove(); } catch (e) {}
+    }
 
     if (msg.is_correct) {
-        feedback.emoji.textContent = "🎉";
         feedback.title.textContent = "ACERTOU!";
         feedback.detail.textContent = `Letra "${msg.target}" reconhecida em ${msg.elapsed}s`;
         feedback.card.classList.add("correct");
@@ -440,7 +483,7 @@ function onResult(msg) {
         const speedBonus = Math.max(0, Math.round((15 - msg.elapsed) * 10));
         feedback.score.textContent = `+${100 + speedBonus}`;
 
-        // Confetti! 🎉
+        // Confetti!
         if (typeof confetti === "function") {
             confetti({
                 particleCount: 80,
@@ -450,13 +493,10 @@ function onResult(msg) {
             });
         }
     } else {
+        feedback.title.textContent = "ERROU!";
         if (msg.timeout) {
-            feedback.emoji.textContent = "⏰";
-            feedback.title.textContent = "TEMPO ESGOTADO!";
-            feedback.detail.textContent = `A letra era "${msg.target}"`;
+            feedback.detail.textContent = `Tempo esgotado para a letra "${msg.target}"`;
         } else {
-            feedback.emoji.textContent = "😅";
-            feedback.title.textContent = "ERROU!";
             feedback.detail.textContent = `Você fez "${msg.detected}", mas era "${msg.target}"`;
         }
         feedback.card.classList.add("wrong");
@@ -481,7 +521,7 @@ function onGameOver(msg) {
     sessionStorage.setItem("handtracker-result", JSON.stringify(msg));
 
     if (!gameover.finalScore) {
-        window.location.href = "/static/pages/gameover.html";
+        window.location.href = `/static/pages/gameover.html?t=${Date.now()}`;
         return;
     }
 
@@ -569,7 +609,7 @@ async function startGame(phase = 1) {
         console.error("Erro ao iniciar:", err);
         connectionOverlay.innerHTML = `
             <div class="connection-card">
-                <span style="font-size:2rem">❌</span>
+                <span class="icon-lvl-3">${renderLucideIcon("WifiOff", "", 36)}</span>
                 <span>Erro ao conectar</span>
                 <span style="font-size:0.8rem; color:var(--text-dim)">${err.message || "Verifique se o servidor está rodando"}</span>
                 <button class="btn-primary" style="margin-top:16px; padding:12px 32px; font-size:0.9rem" onclick="location.reload()">Tentar de novo</button>
@@ -598,7 +638,14 @@ async function startLearning() {
         send({ type: "learning_start", target: learning.target.value });
     } catch (err) {
         console.error("Erro ao iniciar aprendizado:", err);
-        connectionOverlay.innerHTML = `<div class="connection-card"><span style="font-size:2rem">❌</span><span>Erro ao conectar</span><span style="font-size:0.8rem; color:var(--text-dim)">${err.message || "Verifique se o servidor está rodando"}</span><button class="btn-primary" style="margin-top:16px; padding:12px 32px; font-size:0.9rem" onclick="location.reload()">Tentar de novo</button></div>`;
+        connectionOverlay.innerHTML = `
+            <div class="connection-card">
+                <span class="icon-lvl-3">${renderLucideIcon("WifiOff", "", 36)}</span>
+                <span>Erro ao conectar</span>
+                <span style="font-size:0.8rem; color:var(--text-dim)">${err.message || "Verifique se o servidor está rodando"}</span>
+                <button class="btn-primary" style="margin-top:16px; padding:12px 32px; font-size:0.9rem" onclick="location.reload()">Tentar de novo</button>
+            </div>
+        `;
         connectionOverlay.classList.remove("hidden");
     }
 }
@@ -629,7 +676,7 @@ function selectLearningTarget() {
     updateLearningReference(target);
     learning.progress.textContent = "0/3 acertos estáveis";
     learning.progress.classList.remove("complete");
-    learning.status.innerHTML = `<span class="tip-icon">💡</span><span>Imite a posição da imagem até completar 3 acertos estáveis.</span>`;
+    learning.status.innerHTML = `<span class="tip-icon">${renderLucideIcon("Lightbulb", "icon-gold", 18)}</span><span>Imite a posição da imagem até completar 3 acertos estáveis.</span>`;
     learning.status.classList.remove("learning-success");
     if (ws && ws.readyState === WebSocket.OPEN) {
         send({ type: "learning_start", target });
@@ -782,7 +829,8 @@ async function showLeaderboard(phase = null) {
                 }
             }
             const itemPhase = item.phase || phase;
-            const phaseBadge = `<span class="lb-phase-badge phase-${itemPhase}">${PHASE_NAMES[itemPhase] || `Fase ${itemPhase}`}</span>`;
+            const iconHtml = renderLucideIcon(PHASE_ICONS[itemPhase] || "Compass", `icon-lvl-${itemPhase}`, 14);
+            const phaseBadge = `<span class="lb-phase-badge phase-${itemPhase}">${iconHtml} ${PHASE_NAMES[itemPhase] || `Fase ${itemPhase}`}</span>`;
 
             const el = document.createElement("div");
             el.className = "leaderboard-item";
@@ -798,6 +846,7 @@ async function showLeaderboard(phase = null) {
             listEl.appendChild(el);
         });
 
+        refreshLucideIcons();
     } catch (err) {
         console.error(err);
         listEl.innerHTML = `<p style="color: var(--error); padding: 20px;">Erro ao carregar ranking.</p>`;
@@ -960,3 +1009,9 @@ if ($("leaderboard-list")) {
     const initialPhase = p ? parseInt(p, 10) : 1;
     showLeaderboard(initialPhase);
 }
+
+// Inicializa todos os ícones estáticos com data-lucide na página
+document.addEventListener("DOMContentLoaded", () => {
+    refreshLucideIcons();
+});
+refreshLucideIcons();

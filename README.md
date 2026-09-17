@@ -27,9 +27,6 @@ letras, recebe uma pontuação e acompanha seu progresso.
 - Interface web com abas de aprendizado supervisionado e desafio.
 - Imagem de referência por letra selecionada a partir do dataset.
 - Aprendizado supervisionado com 3 acertos estáveis para indicar domínio.
-
-### Ainda não implementado
-
 - Banco de dados e cadastro de usuários.
 - Registro de tentativas, pontuação e evolução.
 - Autenticação, autorização e deploy.

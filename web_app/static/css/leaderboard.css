@@ -1,8 +1,78 @@
 /* Estilos exclusivos da tela de ranking */
 .leaderboard-container {
     overflow-y: auto;
+    position: relative;
+    z-index: 2;
+}
+
+.leaderboard-bg-glow {
+    position: fixed;
+    top: 15%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 650px;
+    height: 450px;
+    background: radial-gradient(circle, rgba(255, 209, 102, 0.08) 0%, rgba(0, 242, 254, 0.05) 45%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+    filter: blur(50px);
+}
+
+.leaderboard-trophy-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 68px;
+    height: 68px;
+    border-radius: 22px;
+    background: rgba(255, 209, 102, 0.08);
+    border: 1px solid rgba(255, 209, 102, 0.3);
+    box-shadow: 0 0 25px rgba(255, 209, 102, 0.2);
+    margin: 0 auto;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+}
+
+.leaderboard-trophy-badge:hover {
+    transform: scale(1.08) translateY(-2px);
+    box-shadow: 0 0 35px rgba(255, 209, 102, 0.35);
+}
+
+.leaderboard-trophy-badge svg {
+    width: 34px;
+    height: 34px;
+    color: #ffd166;
+    filter: drop-shadow(0 0 10px rgba(255, 209, 102, 0.6));
 }
 
 .leaderboard-list {
     overflow-y: auto;
+}
+
+.lb-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.lb-tab svg {
+    width: 16px;
+    height: 16px;
+    stroke-width: 2.2px;
+    transition: transform 0.2s ease;
+}
+
+.lb-tab:hover svg {
+    transform: scale(1.15);
+}
+
+.lb-tab.active svg {
+    color: #0a0f1d !important;
+    filter: none !important;
+}
+
+.leaderboard-container .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
 }

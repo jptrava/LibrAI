@@ -11,8 +11,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap"
         rel="stylesheet" />
-    <link rel="stylesheet" href="/static/css/style.css?v=45" />
-    <link rel="stylesheet" href="/static/css/menu.css?v=45" />
+    <link rel="stylesheet" href="/static/css/style.css?v=80" />
+    <link rel="stylesheet" href="/static/css/menu.css?v=80" />
 </head>
 
 <body>
@@ -40,15 +40,15 @@
 
                 <div class="menu-actions-group">
                     <button id="btn-start" class="btn-primary" onclick="startLearning()">
-                        <span class="btn-icon">✨</span> APRENDER SINAIS
+                        APRENDER SINAIS
                     </button>
 
                     <button class="btn-secondary" onclick="openLevels()">
-                        <span class="btn-icon">🎯</span> MODO DESAFIO
+                        MODO DESAFIO
                     </button>
 
                     <button class="btn-secondary" onclick="showLeaderboard(1)">
-                        <span class="btn-icon">🏆</span> RANKING POR FASE
+                        RANKING POR FASE
                     </button>
                 </div>
 
@@ -57,7 +57,7 @@
                     <span>Classificador Ativo: <strong>HistGradientBoosting</strong> (99% acurácia • 2ms)</span>
                 </div>
 
-                <p class="menu-hint">🔒 Permita o acesso à câmera para ativar o rastreamento em tempo real</p>
+                <p class="menu-hint">Permita o acesso à câmera para ativar o rastreamento em tempo real</p>
             </div>
 
             <!-- Coluna Direita: Arquitetura & Explicação Rápida -->
@@ -65,7 +65,7 @@
                 <!-- Card 1: Como Funciona o Pipeline -->
                 <div class="info-card">
                     <div class="info-card-header">
-                        <span class="info-card-icon">⚡</span>
+                        <span class="info-card-icon"><i data-lucide="cpu"></i></span>
                         <div>
                             <h3 class="info-card-title">Como o Projeto Funciona</h3>
                             <span class="info-card-subtitle">Pipeline biométrico de visão computacional</span>
@@ -76,21 +76,24 @@
                             <div class="step-num">01</div>
                             <div class="step-body">
                                 <strong>Streaming e Processamento Web</strong>
-                                <span>Frames da câmera enviados via WebSocket para o backend assíncrono em FastAPI.</span>
+                                <span>Frames da câmera enviados via WebSocket para o backend assíncrono em
+                                    FastAPI.</span>
                             </div>
                         </div>
                         <div class="pipeline-step">
                             <div class="step-num">02</div>
                             <div class="step-body">
                                 <strong>Mapeamento de 21 Landmarks</strong>
-                                <span>MediaPipe extrai 63 coordenadas (X, Y, Z) normalizadas das articulações da mão.</span>
+                                <span>MediaPipe extrai 63 coordenadas (X, Y, Z) normalizadas das articulações da
+                                    mão.</span>
                             </div>
                         </div>
                         <div class="pipeline-step">
                             <div class="step-num">03</div>
                             <div class="step-body">
                                 <strong>Inferência & Janela de Estabilidade</strong>
-                                <span>O modelo de Machine Learning classifica o sinal e exige 4 confirmações estáveis.</span>
+                                <span>O modelo de Machine Learning classifica o sinal e exige 4 confirmações
+                                    estáveis.</span>
                             </div>
                         </div>
                     </div>
@@ -99,7 +102,7 @@
                 <!-- Card 2: Tecnologias & Métricas Unificadas -->
                 <div class="info-card">
                     <div class="info-card-header">
-                        <span class="info-card-icon">🛠️</span>
+                        <span class="info-card-icon"><i data-lucide="layers"></i></span>
                         <div>
                             <h3 class="info-card-title">Tecnologias & Performance</h3>
                             <span class="info-card-subtitle">Stack de engenharia e métricas do sistema</span>
@@ -108,27 +111,27 @@
 
                     <div class="tech-tags-grid">
                         <div class="tech-tag">
-                            <span class="tech-tag-icon">🐍</span>
+                            <span class="tech-tag-icon"><i data-lucide="code-2"></i></span>
                             <span>Python 3.10+</span>
                         </div>
                         <div class="tech-tag">
-                            <span class="tech-tag-icon">⚡</span>
+                            <span class="tech-tag-icon"><i data-lucide="zap"></i></span>
                             <span>FastAPI & WebSocket</span>
                         </div>
                         <div class="tech-tag">
-                            <span class="tech-tag-icon">✋</span>
+                            <span class="tech-tag-icon"><i data-lucide="hand"></i></span>
                             <span>MediaPipe Hands</span>
                         </div>
                         <div class="tech-tag">
-                            <span class="tech-tag-icon">🧠</span>
+                            <span class="tech-tag-icon"><i data-lucide="brain"></i></span>
                             <span>HistGradientBoosting</span>
                         </div>
                         <div class="tech-tag">
-                            <span class="tech-tag-icon">👁️</span>
+                            <span class="tech-tag-icon"><i data-lucide="eye"></i></span>
                             <span>OpenCV Vision</span>
                         </div>
                         <div class="tech-tag">
-                            <span class="tech-tag-icon">💾</span>
+                            <span class="tech-tag-icon"><i data-lucide="database"></i></span>
                             <span>SQLite3 Leaderboard</span>
                         </div>
                     </div>
@@ -167,7 +170,9 @@
                 </div>
                 <h2 class="details-title">Como o <span class="accent">LibrAI</span> Transforma o Aprendizado</h2>
                 <p class="details-subtitle">
-                    O LibrAI foi desenvolvido para quebrar a barreira da comunicação e acessibilidade através da Inteligência Artificial aplicada, permitindo que qualquer pessoa com uma webcam comum pratique e valide os sinais de Libras sem necessidade de sensores especiais ou luvas caras.
+                    O LibrAI foi desenvolvido para quebrar a barreira da comunicação e acessibilidade através da
+                    Inteligência Artificial aplicada, permitindo que qualquer pessoa com uma webcam comum pratique e
+                    valide os sinais de Libras sem necessidade de sensores especiais ou luvas caras.
                 </p>
             </div>
 
@@ -175,37 +180,51 @@
             <div class="details-grid">
                 <!-- Pilar 1 -->
                 <div class="detail-card">
-                    <div class="detail-icon-wrap">📐</div>
+                    <div class="detail-icon-wrap"><i data-lucide="scan"></i></div>
                     <h3 class="detail-card-title">Visão Computacional na Borda</h3>
                     <p class="detail-card-desc">
-                        Utilizando o <span class="detail-highlight">MediaPipe Hands</span>, o sistema detecta a mão e mapeia <strong>21 pontos anatômicos tridimensionais</strong> (63 coordenadas X, Y, Z). 
+                        Utilizando o <span class="detail-highlight">MediaPipe Hands</span>, o sistema detecta a mão e
+                        mapeia <strong>21 pontos anatômicos tridimensionais</strong> (63 coordenadas X, Y, Z).
                     </p>
                     <p class="detail-card-desc">
-                        As coordenadas são normalizadas tomando o ponto do punho como âncora e a distância euclidiana da palma como escala. Isso garante que a identificação funcione com precisão milimétrica, independentemente da distância do usuário até a câmera ou da iluminação do ambiente.
+                        As coordenadas são normalizadas tomando o ponto do punho como âncora e a distância euclidiana da
+                        palma como escala. Isso garante que a identificação funcione com precisão milimétrica,
+                        independentemente da distância do usuário até a câmera ou da iluminação do ambiente.
                     </p>
                 </div>
 
                 <!-- Pilar 2 -->
                 <div class="detail-card">
-                    <div class="detail-icon-wrap">🧠</div>
+                    <div class="detail-icon-wrap"><i data-lucide="brain"></i></div>
                     <h3 class="detail-card-title">Machine Learning de Alta Performance</h3>
                     <p class="detail-card-desc">
-                        O coração do classificador é um modelo <span class="detail-highlight">HistGradientBoosting</span> (árvores de decisão baseadas em histogramas), treinado em um dataset robusto de <strong>mais de 170.000 amostras</strong> após técnicas avançadas de <em>Data Augmentation</em>.
+                        O coração do classificador é um modelo <span
+                            class="detail-highlight">HistGradientBoosting</span> (árvores de decisão baseadas em
+                        histogramas), treinado em um dataset robusto de <strong>mais de 170.000 amostras</strong> após
+                        técnicas avançadas de <em>Data Augmentation</em>.
                     </p>
                     <p class="detail-card-desc">
-                        Com rotações 3D simuladas, espelhamento e ruído gaussiano, o modelo atinge <strong>~98-99% de precisão</strong> com um tempo de inferência ultrarrápido de apenas <strong>~2ms</strong>, dispensando placas de vídeo pesadas.
+                        Com rotações 3D simuladas, espelhamento e ruído gaussiano, o modelo atinge <strong>~98-99% de
+                            precisão</strong> com um tempo de inferência ultrarrápido de apenas <strong>~2ms</strong>,
+                        dispensando placas de vídeo pesadas.
                     </p>
                 </div>
 
                 <!-- Pilar 3 -->
                 <div class="detail-card">
-                    <div class="detail-icon-wrap">🎯</div>
+                    <div class="detail-icon-wrap"><i data-lucide="target"></i></div>
                     <h3 class="detail-card-title">Metodologia Ativa & Gamificação</h3>
                     <p class="detail-card-desc">
-                        O aplicativo implementa o conceito de <em>"learning by doing"</em> (aprender fazendo). Possui um algoritmo de <span class="detail-highlight">estabilidade temporal</span> com janela de confirmação que impede falsos positivos durante a movimentação dos dedos.
+                        O aplicativo implementa o conceito de <em>"learning by doing"</em> (aprender fazendo). Possui um
+                        algoritmo de <span class="detail-highlight">estabilidade temporal</span> com janela de
+                        confirmação que impede falsos positivos durante a movimentação dos dedos.
                     </p>
                     <p class="detail-card-desc">
-                        O usuário pode navegar pelo <strong>Modo Aprendizado</strong> (com imagens anatômicas de referência de A a Y) ou testar sua agilidade no <strong>Modo Desafio dividido em 3 Fases</strong>: <em>Fase 1: Iniciante (30s com imagem)</em>, <em>Fase 2: Praticante (15s com imagem)</em> e o desafiador <em>Fase 3: Mestre (10s no Modo Memória, sem imagem de referência)</em>, disputando o topo do Ranking em cada nível.
+                        O usuário pode navegar pelo <strong>Modo Aprendizado</strong> (com imagens anatômicas de
+                        referência de A a Y) ou testar sua agilidade no <strong>Modo Desafio dividido em 3
+                            Fases</strong>: <em>Fase 1: Iniciante (30s com imagem)</em>, <em>Fase 2: Praticante (15s com
+                            imagem)</em> e o desafiador <em>Fase 3: Mestre (10s no Modo Memória, sem imagem de
+                            referência)</em>, disputando o topo do Ranking em cada nível.
                     </p>
                 </div>
             </div>
@@ -217,37 +236,44 @@
                     <div class="flow-step-item">
                         <span class="flow-step-num">ETAPA 01</span>
                         <strong>Captura da Câmera</strong>
-                        <p>O navegador captura os frames a 60 FPS e envia pacotes ultraleves via WebSocket assíncrono para o servidor.</p>
+                        <p>O navegador captura os frames a 60 FPS e envia pacotes ultraleves via WebSocket assíncrono
+                            para o servidor.</p>
                     </div>
                     <div class="flow-step-item">
                         <span class="flow-step-num">ETAPA 02</span>
                         <strong>Extração dos 21 Landmarks</strong>
-                        <p>O MediaPipe traça a malha biométrica da mão, calculando os ângulos das falanges e pontos articulares em 3D.</p>
+                        <p>O MediaPipe traça a malha biométrica da mão, calculando os ângulos das falanges e pontos
+                            articulares em 3D.</p>
                     </div>
                     <div class="flow-step-item">
                         <span class="flow-step-num">ETAPA 03</span>
                         <strong>Inferência IA (~2ms)</strong>
-                        <p>O classificador HistGradientBoosting analisa as 63 features normalizadas e gera a probabilidade de cada sinal em 2 milissegundos.</p>
+                        <p>O classificador HistGradientBoosting analisa as 63 features normalizadas e gera a
+                            probabilidade de cada sinal em 2 milissegundos.</p>
                     </div>
                     <div class="flow-step-item">
                         <span class="flow-step-num">ETAPA 04</span>
                         <strong>Feedback Visual & Score</strong>
-                        <p>O esqueleto da mão é iluminado com neon glow em tempo real, confirmando o sinal na tela e somando os pontos do desafio.</p>
+                        <p>O esqueleto da mão é iluminado com neon glow em tempo real, confirmando o sinal na tela e
+                            somando os pontos do desafio.</p>
                     </div>
                 </div>
             </div>
 
             <!-- Footer -->
             <footer class="details-footer">
-                <p><strong>LibrAI</strong> • Projeto de Reconhecimento de Libras com Inteligência Artificial e Visão Computacional</p>
-                <p style="font-size: 0.78rem;">Desenvolvido com Python 3.10, FastAPI, MediaPipe, Scikit-Learn e HTML5/Vanilla CSS</p>
+                <p><strong>LibrAI</strong> • Projeto de Reconhecimento de Libras com Inteligência Artificial e Visão
+                    Computacional</p>
+                <p style="font-size: 0.78rem;">Desenvolvido com Python 3.10, FastAPI, MediaPipe, Scikit-Learn e
+                    HTML5/Vanilla CSS</p>
             </footer>
         </div>
     </section>
 
-    <!-- Confetti (CDN leve) -->
+    <!-- Confetti & Lucide Icons -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-    <script src="/static/js/app.js?v=45"></script>
+    <script src="/static/js/lucide.min.js"></script>
+    <script src="/static/js/app.js?v=99999"></script>
 </body>
 
 </html>

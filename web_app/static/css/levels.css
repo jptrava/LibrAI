@@ -236,6 +236,17 @@ body {
     font-size: 2.2rem;
 }
 
+.level-svg-icon {
+    width: 32px;
+    height: 32px;
+    stroke-width: 2.2px;
+    transition: transform 0.3s ease;
+}
+
+.level-card:hover .level-svg-icon {
+    transform: scale(1.1);
+}
+
 /* Info de Cabeçalho */
 .level-number {
     font-size: 0.72rem;
@@ -316,6 +327,31 @@ body {
     font-size: 0.95rem;
     color: var(--accent);
     flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.feat-check svg {
+    width: 15px;
+    height: 15px;
+    stroke-width: 2.6px;
+}
+
+.feat-warn svg {
+    color: #ff6b6b !important;
+}
+
+.time-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.time-icon svg {
+    width: 15px;
+    height: 15px;
+    stroke-width: 2.2px;
 }
 
 .level-card-1 .feat-check {
@@ -446,7 +482,8 @@ body {
         text-align: center;
     }
 
-    .btn-back-home, .btn-ghost-ranking {
+    .btn-back-home,
+    .btn-ghost-ranking {
         justify-content: center;
     }
 }
@@ -564,6 +601,43 @@ body {
 .guide-card-icon {
     font-size: 2rem;
     margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+}
+
+.guide-card-icon svg {
+    width: 30px;
+    height: 30px;
+    stroke-width: 2.2px;
+    color: var(--accent);
+    filter: drop-shadow(0 0 8px var(--accent-glow));
+}
+
+.table-th-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: center;
+}
+
+.table-th-wrap svg {
+    width: 17px;
+    height: 17px;
+    stroke-width: 2.2px;
+}
+
+.play-arrow svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 2.5px;
+    vertical-align: middle;
+}
+
+.back-arrow svg {
+    width: 16px;
+    height: 16px;
+    stroke-width: 2.2px;
+    vertical-align: middle;
 }
 
 .guide-card h4 {
@@ -578,4 +652,3 @@ body {
     color: var(--text-secondary);
     line-height: 1.55;
 }
-

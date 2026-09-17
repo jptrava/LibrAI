@@ -1,25 +1,48 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>LibrAI | Ranking por Fase</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/static/css/style.css?v=45" />
-    <link rel="stylesheet" href="/static/css/leaderboard.css?v=45" />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="/static/css/style.css?v=90" />
+    <link rel="stylesheet" href="/static/css/leaderboard.css?v=90" />
 </head>
+
 <body>
+    <div class="leaderboard-bg-glow"></div>
+
     <section id="screen-leaderboard" class="screen active">
         <div class="leaderboard-container">
-            <h2 class="leaderboard-title">🏆 RANKING POR FASE</h2>
-            
-            <!-- Abas de Filtro por Fase -->
+            <div class="tech-pill">
+                <span class="tech-pill-dot"></span>
+                <span>Gamificação & Recordes</span>
+            </div>
+
+            <div class="leaderboard-trophy-badge">
+                <i data-lucide="trophy" class="icon-gold"></i>
+            </div>
+
+            <h1 class="leaderboard-title">RANKING POR <span class="accent">FASE</span></h1>
+
+            <!-- Abas de Filtro por Fase com Ícones Modernos do Sistema -->
             <div class="leaderboard-tabs" role="tablist" aria-label="Filtro por fase">
-                <button type="button" class="lb-tab active" onclick="filterLeaderboard(1, this)" id="lb-tab-1">Fase 1 🌱</button>
-                <button type="button" class="lb-tab" onclick="filterLeaderboard(2, this)" id="lb-tab-2">Fase 2 ⚡</button>
-                <button type="button" class="lb-tab" onclick="filterLeaderboard(3, this)" id="lb-tab-3">Fase 3 🔥</button>
+                <button type="button" class="lb-tab active" onclick="filterLeaderboard(1, this)" id="lb-tab-1">
+                    <i data-lucide="compass" class="icon-lvl-1"></i>
+                    <span>Fase 1: Iniciante</span>
+                </button>
+                <button type="button" class="lb-tab" onclick="filterLeaderboard(2, this)" id="lb-tab-2">
+                    <i data-lucide="zap" class="icon-lvl-2"></i>
+                    <span>Fase 2: Praticante</span>
+                </button>
+                <button type="button" class="lb-tab" onclick="filterLeaderboard(3, this)" id="lb-tab-3">
+                    <i data-lucide="brain" class="icon-lvl-3"></i>
+                    <span>Fase 3: Mestre</span>
+                </button>
             </div>
 
             <div class="leaderboard-list" id="leaderboard-list">
@@ -27,10 +50,14 @@
             </div>
 
             <button class="btn-primary" onclick="restartGame()">
-                <span class="btn-icon">🏠</span> VOLTAR AO MENU
+                <span class="btn-icon"><i data-lucide="arrow-left"></i></span>
+                <span>VOLTAR AO MENU</span>
             </button>
         </div>
     </section>
-    <script src="/static/js/app.js?v=45"></script>
+
+    <script src="/static/js/lucide.min.js"></script>
+    <script src="/static/js/app.js?v=99999"></script>
 </body>
+
 </html>

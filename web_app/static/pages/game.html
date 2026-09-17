@@ -1,15 +1,43 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>HandTracker | Atividade</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/static/css/style.css?v=45" />
-    <link rel="stylesheet" href="/static/css/game.css?v=45" />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="/static/css/style.css?v=99999" />
+    <link rel="stylesheet" href="/static/css/game.css?v=99999" />
+    <style>
+        #feedback-emoji, .feedback-emoji, .feedback-icon-wrapper {
+            display: none !important;
+            visibility: hidden !important;
+            opacity: 0 !important;
+            font-size: 0 !important;
+            line-height: 0 !important;
+            height: 0 !important;
+            width: 0 !important;
+            overflow: hidden !important;
+            pointer-events: none !important;
+        }
+        .feedback-title {
+            font-size: 2.8rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            margin: 0 0 8px 0;
+        }
+        .feedback-card.correct .feedback-title {
+            color: var(--success);
+        }
+        .feedback-card.wrong .feedback-title {
+            color: var(--error);
+        }
+    </style>
 </head>
+
 <body>
     <section id="screen-game" class="screen active">
         <header class="game-header">
@@ -18,12 +46,16 @@
                 <button id="tab-challenge" class="mode-tab" onclick="switchMode('challenge')">DESAFIO</button>
             </div>
             <div class="hud-stats-group">
-                <div id="hud-phase-stat" class="header-stat"><span class="header-label">FASE</span><span id="hud-phase" class="header-value phase-badge">Fase 1 🌱</span></div>
-                <div class="header-stat"><span class="header-label">PONTOS</span><span id="hud-score" class="header-value">0</span></div>
-                <div id="hud-round-stat" class="header-stat"><span class="header-label">RODADA</span><span id="hud-round" class="header-value">1/10</span></div>
-                <div id="hud-streak-stat" class="header-stat streak-stat"><span class="header-label">SEQUÊNCIA</span><span id="hud-streak" class="header-value">0 🔥</span></div>
+                <div id="hud-phase-stat" class="header-stat"><span class="header-label">FASE</span><span id="hud-phase"
+                        class="header-value phase-badge">Fase 1</span></div>
+                <div class="header-stat"><span class="header-label">PONTOS</span><span id="hud-score"
+                        class="header-value">0</span></div>
+                <div id="hud-round-stat" class="header-stat"><span class="header-label">RODADA</span><span
+                        id="hud-round" class="header-value">1/10</span></div>
+                <div id="hud-streak-stat" class="header-stat streak-stat"><span
+                        class="header-label">SEQUÊNCIA</span><span id="hud-streak" class="header-value">0</span></div>
             </div>
-            <button class="btn-quit" onclick="quitGame()" title="Sair do Jogo">✕</button>
+            <button class="btn-quit" onclick="quitGame()" title="Sair do Jogo"><i data-lucide="x"></i></button>
         </header>
 
         <div class="game-body">
@@ -46,7 +78,7 @@
                     <canvas id="capture-canvas" class="capture-canvas"></canvas>
 
                     <div class="prediction-badge" id="prediction-badge">
-                        <span id="live-icon" class="live-icon">✋</span>
+                        <span id="live-icon" class="live-icon"><i data-lucide="hand"></i></span>
                         <span id="live-label">Mostre sua mão</span>
                         <span id="live-confidence" class="live-confidence"></span>
                     </div>
@@ -70,7 +102,7 @@
                 <div id="learning-panel" class="learning-panel">
                     <div class="challenge-card">
                         <span class="challenge-label">SELECIONE A LETRA</span>
-                        
+
                         <!-- Régua de Letras Interativa -->
                         <div class="letter-chips-container" id="letter-chips-container">
                             <!-- Gerado dinamicamente ou fallback de botões -->
@@ -99,19 +131,36 @@
 
                         <!-- Select oculto mas sincronizado com a engine JS -->
                         <select id="learning-target" class="learning-select" onchange="selectLearningTarget()">
-                            <option>A</option><option>B</option><option>C</option><option>D</option><option>E</option>
-                            <option>F</option><option>G</option><option>I</option><option>L</option><option>M</option>
-                            <option>N</option><option>O</option><option>P</option><option>Q</option><option>R</option>
-                            <option>S</option><option>T</option><option>U</option><option>V</option><option>W</option>
+                            <option>A</option>
+                            <option>B</option>
+                            <option>C</option>
+                            <option>D</option>
+                            <option>E</option>
+                            <option>F</option>
+                            <option>G</option>
+                            <option>I</option>
+                            <option>L</option>
+                            <option>M</option>
+                            <option>N</option>
+                            <option>O</option>
+                            <option>P</option>
+                            <option>Q</option>
+                            <option>R</option>
+                            <option>S</option>
+                            <option>T</option>
+                            <option>U</option>
+                            <option>V</option>
+                            <option>W</option>
                             <option>Y</option>
                         </select>
 
-                        <img id="learning-reference" class="sign-reference" src="/static/assets/images/signs/A.png" alt="Exemplo do sinal da letra A" />
+                        <img id="learning-reference" class="sign-reference" src="/static/assets/images/signs/A.png"
+                            alt="Exemplo do sinal da letra A" />
                         <span id="learning-progress" class="learning-progress">0/3 acertos estáveis</span>
                     </div>
 
                     <div id="learning-status" class="tip-card">
-                        <span class="tip-icon">💡</span>
+                        <span class="tip-icon"><i data-lucide="lightbulb" class="icon-gold"></i></span>
                         <span>Imite a posição da imagem até completar 3 acertos estáveis.</span>
                     </div>
                 </div>
@@ -140,7 +189,7 @@
                                 <span class="phase-num">3</span>
                                 <div class="phase-info">
                                     <strong>Mestre</strong>
-                                    <span>10s • Sem Imagem 🔥</span>
+                                    <span>10s • Sem Imagem</span>
                                 </div>
                             </button>
                         </div>
@@ -148,13 +197,13 @@
 
                     <div class="challenge-card">
                         <span class="challenge-label" id="challenge-sign-label">IMITE O SINAL</span>
-                        
+
                         <!-- Imagem do Sinal (Fases 1 e 2) -->
-                        <img id="sign-reference" class="sign-reference" src="/static/assets/images/signs/A.png" alt="Exemplo do sinal da letra A" />
+                        <img id="sign-reference" class="sign-reference" src="/static/assets/images/signs/A.png"
+                            alt="Exemplo do sinal da letra A" />
 
                         <!-- Caixa de Memória (Fase 3: Sem Imagem) -->
                         <div id="memory-challenge-box" class="memory-challenge-box hidden">
-                            <div class="memory-brain-icon">🧠</div>
                             <div class="memory-title">MODO MEMÓRIA</div>
                             <div class="memory-sub">Faça o sinal da letra de cabeça!</div>
                         </div>
@@ -163,12 +212,13 @@
                     </div>
 
                     <div class="timer-container">
-                        <div class="timer-track"><div id="timer-fill" class="timer-fill"></div></div>
+                        <div class="timer-track">
+                            <div id="timer-fill" class="timer-fill"></div>
+                        </div>
                         <span id="timer-text" class="timer-text">30s</span>
                     </div>
 
                     <div class="tip-card" id="challenge-tip-card">
-                        <span class="tip-icon">⚡</span>
                         <span id="tip-text">Faça o sinal da letra em frente à câmera o mais rápido possível!</span>
                     </div>
                 </div>
@@ -179,7 +229,6 @@
     <!-- Overlay de Feedback -->
     <div id="feedback-overlay" class="feedback-overlay hidden">
         <div id="feedback-card" class="feedback-card">
-            <span id="feedback-emoji" class="feedback-emoji">🎉</span>
             <span id="feedback-title" class="feedback-title">ACERTOU!</span>
             <span id="feedback-detail" class="feedback-detail"></span>
             <div id="feedback-score-badge" class="feedback-score-badge">
@@ -196,7 +245,16 @@
         </div>
     </div>
 
+    <script>
+        // Remove ativamente qualquer emoji do card de feedback
+        setInterval(function() {
+            var el = document.getElementById("feedback-emoji");
+            if (el) el.remove();
+        }, 30);
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-    <script src="/static/js/app.js?v=45"></script>
+    <script src="/static/js/lucide.min.js"></script>
+    <script src="/static/js/app.js?v=99999"></script>
 </body>
+
 </html>

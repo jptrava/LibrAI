@@ -131,8 +131,15 @@
 }
 
 @keyframes bounceDown {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(5px); }
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(5px);
+    }
 }
 
 /* ---------- Coluna Direita: Cards Informativos Balanceados ---------- */
@@ -184,6 +191,12 @@
     border: 1px solid rgba(0, 242, 254, 0.25);
     color: var(--accent);
     flex-shrink: 0;
+}
+
+.info-card-icon svg {
+    width: 20px;
+    height: 20px;
+    stroke-width: 2.2px;
 }
 
 .info-card-title {
@@ -285,6 +298,16 @@
 
 .tech-tag-icon {
     font-size: 1.05rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.tech-tag-icon svg {
+    width: 16px;
+    height: 16px;
+    stroke-width: 2.2px;
+    color: var(--accent);
 }
 
 /* Grid de Métricas Compacto */
@@ -408,6 +431,15 @@
     justify-content: center;
     font-size: 1.6rem;
     color: var(--accent);
+    flex-shrink: 0;
+}
+
+.detail-icon-wrap svg {
+    width: 26px;
+    height: 26px;
+    stroke-width: 2.2px;
+    color: var(--accent);
+    filter: drop-shadow(0 0 8px var(--accent-glow));
 }
 
 .detail-card-title {

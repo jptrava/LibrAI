@@ -6,3 +6,11 @@
 .gameover-restart {
     flex-shrink: 0;
 }
+
+/* Oculta qualquer emoji, trofeu ou wrapper decorativo no fim de jogo */
+.gameover-emoji,
+.gameover-icon-wrapper,
+.gameover-trophy-svg,
+.trophy-badge {
+    display: none !important;
+}

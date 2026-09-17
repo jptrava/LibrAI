@@ -184,9 +184,10 @@ body {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8px;
+    gap: 12px;
     width: 100%;
     max-width: 320px;
+    margin-top: 4px;
     flex-shrink: 0;
 }
 
@@ -215,7 +216,7 @@ body {
 .gameover-container .btn-primary,
 .gameover-container .btn-secondary {
     width: 100%;
-    padding: 10px 22px;
+    padding: 11px 22px;
     font-size: 0.88rem;
     letter-spacing: 1px;
     border-radius: var(--radius-full);
@@ -224,6 +225,7 @@ body {
 .gameover-restart {
     flex-shrink: 0;
     max-width: 320px;
+    margin-top: 8px; /* Maior espaçamento entre os botões */
 }
 
 /* Oculta qualquer emoji, trofeu ou wrapper decorativo no fim de jogo */

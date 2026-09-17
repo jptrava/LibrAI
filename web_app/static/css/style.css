@@ -1414,7 +1414,7 @@ body::after {
     background: rgba(255, 107, 107, 0.15);
     color: #ff6b6b;
     border: 1px solid rgba(255, 107, 107, 0.35);
-    box-shadow: 0 0 12px rgba(255, 107, 107, 0.25);
+    box-shadow: none;
 }
 
 /* Seletor de Fases no Modo Desafio */
@@ -1473,7 +1473,7 @@ body::after {
 .btn-phase.active#btn-phase-3 {
     background: rgba(255, 107, 107, 0.15);
     border-color: #ff6b6b;
-    box-shadow: 0 0 16px rgba(255, 107, 107, 0.3);
+    box-shadow: none;
 }
 
 .phase-num {
@@ -1543,12 +1543,12 @@ body::after {
 @keyframes memoryPulse {
     0% {
         border-color: rgba(255, 107, 107, 0.35);
-        box-shadow: 0 0 15px rgba(255, 107, 107, 0.1);
+        box-shadow: none;
     }
 
     100% {
         border-color: rgba(255, 107, 107, 0.75);
-        box-shadow: 0 0 25px rgba(255, 107, 107, 0.28);
+        box-shadow: none;
     }
 }
 
@@ -1566,7 +1566,7 @@ body::after {
     height: 48px;
     stroke-width: 2px;
     color: #ff6b6b;
-    filter: drop-shadow(0 0 14px rgba(255, 107, 107, 0.65));
+    filter: none;
 }
 
 @keyframes brainFloat {

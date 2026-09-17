@@ -1,18 +1,207 @@
-/* Estilos exclusivos da tela de aprendizado e desafio */
+/* ============================================================
+   LibrAI — Estilos Exclusivos da Tela de Jogo (game.css)
+   Sem scrollbars na aba de desafio e aprendizado
+   Layout 100% responsivo para caber na tela sem rolagem lateral
+   ============================================================ */
+
+html,
+body {
+    height: 100% !important;
+    overflow: hidden !important;
+}
+
+#screen-game {
+    height: 100% !important;
+    max-height: 100vh !important;
+    overflow: hidden !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+}
+
+#screen-game::-webkit-scrollbar {
+    display: none !important;
+}
+
 .game-header {
-    gap: 24px;
+    gap: 20px;
+    padding: clamp(8px, 1.5vh, 16px) clamp(16px, 2vw, 32px);
+    flex-shrink: 0;
 }
 
 .game-body {
+    flex: 1;
     min-height: 0;
+    max-height: calc(100vh - 70px);
+    overflow: hidden !important;
+    padding: clamp(8px, 1.5vh, 18px) clamp(16px, 2vw, 32px);
+    gap: clamp(14px, 2vw, 24px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
+/* Painel Lateral do Desafio / Aprendizado — Sem Scrollbar */
 .challenge-panel {
-    overflow-y: auto;
+    flex: 0.9;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden !important;
+    max-height: 100%;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
 }
 
-@media (max-width: 800px) {
+.challenge-panel::-webkit-scrollbar {
+    display: none !important;
+}
+
+/* Modo Desafio — Ajustes de Espaçamento sem Scroll */
+.challenge-mode-panel {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(6px, 1.1vh, 10px);
+    width: 100%;
+    max-height: 100%;
+    justify-content: center;
+}
+
+.phase-selector {
+    margin-bottom: clamp(2px, 0.6vh, 6px);
+    gap: 4px;
+}
+
+.phase-selector-label {
+    font-size: 0.68rem;
+    letter-spacing: 1.5px;
+}
+
+.phase-buttons {
+    gap: 6px;
+}
+
+.btn-phase {
+    padding: clamp(5px, 0.8vh, 8px) 8px;
+    gap: 6px;
+    border-radius: var(--radius-sm);
+}
+
+.btn-phase .phase-num {
+    width: 22px;
+    height: 22px;
+    font-size: 0.78rem;
+}
+
+.btn-phase .phase-info strong {
+    font-size: 0.8rem;
+    line-height: 1.1;
+    display: block;
+}
+
+.btn-phase .phase-info span {
+    font-size: 0.64rem;
+    line-height: 1.1;
+    display: block;
+}
+
+/* Remove iluminação exagerada no botão da fase 3 */
+.btn-phase.active#btn-phase-3 {
+    box-shadow: none !important;
+}
+
+.btn-phase.active {
+    box-shadow: 0 0 10px rgba(0, 242, 254, 0.2);
+}
+
+/* Card do Desafio */
+.challenge-card {
+    padding: clamp(10px, 1.5vh, 16px) clamp(14px, 1.5vw, 18px);
+    gap: clamp(5px, 0.9vh, 10px);
+    border-radius: var(--radius-md);
+}
+
+.challenge-label {
+    font-size: 0.68rem;
+    letter-spacing: 2px;
+}
+
+.sign-reference {
+    width: min(100%, clamp(115px, 17vh, 165px));
+    max-height: clamp(115px, 17vh, 165px);
+    aspect-ratio: 1;
+}
+
+.memory-challenge-box {
+    padding: clamp(12px, 1.8vh, 20px) 14px;
+    box-shadow: none !important;
+}
+
+.memory-brain-icon svg {
+    filter: none !important;
+}
+
+.target-letter {
+    font-size: clamp(2.2rem, 4.2vh, 3.4rem);
+    line-height: 1;
+}
+
+.timer-container {
+    padding: clamp(5px, 0.8vh, 8px) 12px;
+    gap: 10px;
+}
+
+.tip-card {
+    padding: clamp(5px, 0.8vh, 8px) 12px;
+    font-size: 0.76rem;
+}
+
+/* Modo Aprendizado */
+.learning-panel {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(6px, 1.1vh, 10px);
+    width: 100%;
+}
+
+.letter-chips-container {
+    max-height: clamp(65px, 11vh, 95px);
+    gap: 4px;
+    padding: 2px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.letter-chips-container::-webkit-scrollbar {
+    display: none;
+}
+
+.letter-chip {
+    width: 30px;
+    height: 30px;
+    font-size: 0.8rem;
+}
+
+/* Câmera dimensionada para não forçar scroll */
+.camera-wrapper {
+    max-height: 100%;
+    justify-content: center;
+}
+
+.camera-container {
+    max-height: calc(100vh - 110px);
+    width: auto;
+    max-width: 100%;
+    aspect-ratio: 4 / 3;
+}
+
+@media (max-width: 850px) {
     .game-header {
-        gap: 12px;
+        gap: 10px;
+        padding: 8px 12px;
+    }
+    .game-body {
+        flex-direction: column;
+        overflow-y: auto !important;
+        max-height: none;
     }
 }

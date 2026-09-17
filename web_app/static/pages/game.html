@@ -9,9 +9,29 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap"
         rel="stylesheet" />
-    <link rel="stylesheet" href="/static/css/style.css?v=99999" />
-    <link rel="stylesheet" href="/static/css/game.css?v=99999" />
+    <link rel="stylesheet" href="/static/css/style.css?v=2026091703" />
+    <link rel="stylesheet" href="/static/css/game.css?v=2026091703" />
     <style>
+        html, body {
+            overflow: hidden !important;
+            height: 100% !important;
+        }
+        #screen-game {
+            overflow: hidden !important;
+            height: 100% !important;
+            max-height: 100vh !important;
+            scrollbar-width: none !important;
+            -ms-overflow-style: none !important;
+        }
+        #screen-game::-webkit-scrollbar,
+        .challenge-panel::-webkit-scrollbar {
+            display: none !important;
+        }
+        .challenge-panel {
+            overflow: hidden !important;
+            scrollbar-width: none !important;
+            -ms-overflow-style: none !important;
+        }
         #feedback-emoji, .feedback-emoji, .feedback-icon-wrapper {
             display: none !important;
             visibility: hidden !important;

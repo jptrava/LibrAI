@@ -58,7 +58,7 @@ body {
     flex-shrink: 0;
 }
 
-/* Badge de fase compacto */
+/* Badge de fase compacto sem iluminacao */
 .final-phase-badge {
     display: inline-flex;
     align-items: center;
@@ -69,6 +69,8 @@ body {
     border: 1px solid var(--border-subtle);
     margin: 0;
     flex-shrink: 0;
+    box-shadow: none !important;
+    filter: none !important;
 }
 
 .final-phase-label {
@@ -81,9 +83,19 @@ body {
 .final-phase-name {
     font-size: 0.92rem;
     font-weight: 900;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    filter: none !important;
 }
 
-/* Pontuação Final com altura controlada */
+.final-phase-name.phase-3,
+.phase-3 {
+    box-shadow: none !important;
+    text-shadow: none !important;
+    filter: none !important;
+}
+
+/* Pontuação Final com altura controlada e sem iluminacao que vaze para o nivel */
 .final-score-container {
     display: flex;
     flex-direction: column;
@@ -107,7 +119,7 @@ body {
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     line-height: 1.05;
-    filter: drop-shadow(0 0 25px var(--accent-glow));
+    filter: none !important;
 }
 
 /* Cards de estatísticas compactos */

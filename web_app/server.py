@@ -176,12 +176,12 @@ class ScoreSubmit(BaseModel):
     phase: int = 1
 
 
-@app.get("/")
+@app.api_route("/", methods=["GET", "HEAD"])
 async def root():
     return FileResponse(str(static_dir / "pages" / "index.html"))
 
 
-@app.get("/api/health")
+@app.api_route("/api/health", methods=["GET", "HEAD"])
 async def health():
     return {
         "status": "ok",

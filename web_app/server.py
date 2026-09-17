@@ -89,6 +89,10 @@ def process_frame(frame_bytes: bytes) -> dict:
         # Espelha (igual ao app_inference.py)
         frame = cv2.flip(frame, 1)
         h, w, _ = frame.shape
+        if w > 640:
+            new_h = int(h * (640 / w))
+            frame = cv2.resize(frame, (640, new_h), interpolation=cv2.INTER_AREA)
+
         frame_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
 
         results = hands_detector.process(frame_rgb)

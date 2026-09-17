@@ -231,21 +231,43 @@ function send(obj) {
 }
 
 // ============================================================
-// 6. ENVIO DE FRAMES
+// 6. ENVIO DE FRAMES COM CONTROLE DE FLUXO (BACKPRESSURE)
 // ============================================================
+let isSendingFrame = false;
+let lastFrameSentTime = 0;
+
 function startSendingFrames() {
     if (frameInterval) clearInterval(frameInterval);
+    isSendingFrame = false;
 
     frameInterval = setInterval(() => {
         if ((gameState !== "playing" && gameState !== "learning") || !videoEl || videoEl.readyState < 2) return;
 
-        captureCanvas.width = videoEl.videoWidth;
-        captureCanvas.height = videoEl.videoHeight;
-        captureCtx.drawImage(videoEl, 0, 0);
+        // Se ainda está processando o frame anterior e não passou mais de 450ms, aguarda para não sobrecarregar
+        const now = performance.now();
+        if (isSendingFrame && now - lastFrameSentTime < 450) {
+            return;
+        }
 
-        const dataUrl = captureCanvas.toDataURL("image/jpeg", 0.92);
+        // Redimensiona inteligentemente para no máximo 480px de largura mantendo a proporção nativa
+        const maxDim = 480;
+        let w = videoEl.videoWidth || 640;
+        let h = videoEl.videoHeight || 480;
+        if (w > maxDim) {
+            h = Math.round((h * maxDim) / w);
+            w = maxDim;
+        }
+
+        captureCanvas.width = w;
+        captureCanvas.height = h;
+        captureCtx.drawImage(videoEl, 0, 0, w, h);
+
+        // Qualidade otimizada em 65% (reduz payload de ~600KB para ~18KB)
+        const dataUrl = captureCanvas.toDataURL("image/jpeg", 0.65);
+        isSendingFrame = true;
+        lastFrameSentTime = now;
         send({ type: "frame", data: dataUrl });
-    }, 166); // ~6 fps — more frames for better MediaPipe detection
+    }, 125); // ~8 FPS suaves e sem engarrafamento no WebSocket
 }
 
 function stopSendingFrames() {
@@ -253,6 +275,7 @@ function stopSendingFrames() {
         clearInterval(frameInterval);
         frameInterval = null;
     }
+    isSendingFrame = false;
 }
 
 // ============================================================
@@ -298,6 +321,11 @@ function updateTimerUI() {
 // 8. HANDLER DE MENSAGENS DO SERVIDOR
 // ============================================================
 function handleServerMessage(msg) {
+    // Libera o envio do próximo frame imediatamente ao receber retorno do servidor
+    if (msg.type === "prediction" || msg.type === "result" || msg.type === "learning_result") {
+        isSendingFrame = false;
+    }
+
     switch (msg.type) {
         case "learning_ready":
             onLearningReady(msg);

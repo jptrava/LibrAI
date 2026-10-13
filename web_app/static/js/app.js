@@ -267,7 +267,7 @@ function startSendingFrames() {
         isSendingFrame = true;
         lastFrameSentTime = now;
         send({ type: "frame", data: dataUrl });
-    }, 125); // ~8 FPS suaves e sem engarrafamento no WebSocket
+    }, 70); // ~14 FPS: resolução temporal otimizada para capturar gestos com movimento (H, J, Z)
 }
 
 function stopSendingFrames() {
@@ -348,7 +348,21 @@ function handleServerMessage(msg) {
     }
 }
 
+const DYNAMIC_TIPS = {
+    H: "Gesto com movimento: Estique o indicador e médio e deslize horizontalmente no ar.",
+    J: "Gesto com movimento: Levante o dedo mínimo e trace um arco da letra J no ar.",
+    K: "Gesto com movimento: Dedos em 'V' com o polegar no meio, dê um impulso para cima.",
+    X: "Gesto com movimento: Curve o indicador em forma de anzol e puxe para trás.",
+    Z: "Gesto com movimento: Aponte o indicador e desenhe a letra Z em zigue-zague no ar."
+};
+
 function updateLearningReference(letter) {
+    learning.reference.onerror = () => {
+        learning.reference.style.display = "none";
+    };
+    learning.reference.onload = () => {
+        learning.reference.style.display = "";
+    };
     learning.reference.src = `/static/assets/images/signs/${letter}.png`;
     learning.reference.alt = `Exemplo do sinal da letra ${letter}`;
 }
@@ -357,7 +371,11 @@ function onLearningReady(msg) {
     gameState = "learning";
     updateLearningReference(msg.target);
     learning.progress.textContent = "0/3 acertos estáveis";
-    learning.status.textContent = "Imite a posição da imagem até completar 3 acertos.";
+    if (DYNAMIC_TIPS[msg.target]) {
+        learning.status.innerHTML = `<span class="tip-icon">${renderLucideIcon("Activity", "icon-lvl-1", 18)}</span><span><strong>${DYNAMIC_TIPS[msg.target]}</strong></span>`;
+    } else {
+        learning.status.textContent = "Imite a posição da imagem até completar 3 acertos.";
+    }
     startSendingFrames();
 }
 
@@ -402,6 +420,12 @@ function onChallenge(msg) {
     });
 
     challenge.targetLetter.textContent = msg.target;
+    challenge.signReference.onerror = () => {
+        challenge.signReference.style.display = "none";
+    };
+    challenge.signReference.onload = () => {
+        challenge.signReference.style.display = "";
+    };
     challenge.signReference.src = `/static/assets/images/signs/${msg.target}.png`;
     challenge.signReference.alt = `Exemplo do sinal da letra ${msg.target}`;
 
@@ -431,9 +455,13 @@ function onChallenge(msg) {
     cam.stabDots.forEach((d) => d.classList.remove("filled"));
 
     // Reset tip
-    challenge.tipText.innerHTML = showImage
-        ? "Imite a posição anatômica mostrada no visor."
-        : "<strong>MODO MEMÓRIA:</strong> Faça o sinal de cabeça sem imagem de referência!";
+    if (DYNAMIC_TIPS[msg.target]) {
+        challenge.tipText.innerHTML = `<strong>${DYNAMIC_TIPS[msg.target]}</strong>`;
+    } else {
+        challenge.tipText.innerHTML = showImage
+            ? "Imite a posição anatômica mostrada no visor."
+            : "<strong>MODO MEMÓRIA:</strong> Faça o sinal de cabeça sem imagem de referência!";
+    }
 
     startTimer(msg.time_limit || 30);
     startSendingFrames();
@@ -458,8 +486,11 @@ function onPrediction(msg) {
     }
 
     if (msg.label) {
-        cam.liveIcon.innerHTML = renderLucideIcon("Sparkles", "icon-lvl-1", 18);
-        cam.liveLabel.textContent = msg.label;
+        const isDyn = !!msg.is_dynamic;
+        cam.liveIcon.innerHTML = isDyn
+            ? renderLucideIcon("Activity", "icon-lvl-1", 18)
+            : renderLucideIcon("Sparkles", "icon-lvl-1", 18);
+        cam.liveLabel.textContent = msg.label + (isDyn ? " (movimento)" : "");
         cam.liveConfidence.textContent = msg.confidence + "%";
         cam.predictionBadge.classList.add("detected");
     } else {
@@ -521,11 +552,11 @@ function onResult(msg) {
             });
         }
     } else {
-        feedback.title.textContent = "ERROU!";
+        feedback.title.textContent = msg.timeout ? "TEMPO ESGOTADO!" : "NÃO DEU TEMPO!";
         if (msg.timeout) {
-            feedback.detail.textContent = `Tempo esgotado para a letra "${msg.target}"`;
+            feedback.detail.textContent = `O tempo acabou para a letra "${msg.target}". Continue praticando!`;
         } else {
-            feedback.detail.textContent = `Você fez "${msg.detected}", mas era "${msg.target}"`;
+            feedback.detail.textContent = `A letra correta era "${msg.target}"`;
         }
         feedback.card.classList.add("wrong");
         feedback.score.textContent = "+0";

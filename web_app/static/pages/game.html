@@ -97,6 +97,19 @@
                     <canvas id="overlay-canvas" class="overlay-canvas"></canvas>
                     <canvas id="capture-canvas" class="capture-canvas"></canvas>
 
+                    <!-- Guia Interativo de Traçado da Letra Z -->
+                    <div class="z-stroke-guide hidden" id="z-stroke-guide">
+                        <div class="z-guide-badge">
+                            <span class="z-guide-icon"><i data-lucide="pencil-line"></i></span>
+                            <span>DESENHE O "Z" NO AR COM O INDICADOR</span>
+                        </div>
+                        <div class="z-steps-row">
+                            <span class="z-step" id="z-step-1">1. Topo &rarr;</span>
+                            <span class="z-step" id="z-step-2">2. Diagonal &#8601;</span>
+                            <span class="z-step" id="z-step-3">3. Base &rarr;</span>
+                        </div>
+                    </div>
+
                     <div class="prediction-badge" id="prediction-badge">
                         <span id="live-icon" class="live-icon"><i data-lucide="hand"></i></span>
                         <span id="live-label">Mostre sua mão</span>

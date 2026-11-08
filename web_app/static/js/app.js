@@ -353,8 +353,119 @@ const DYNAMIC_TIPS = {
     J: "Gesto com movimento: Levante o dedo mínimo e trace um arco da letra J no ar.",
     K: "Gesto com movimento: Dedos em 'V' com o polegar no meio, dê um impulso para cima.",
     X: "Gesto com movimento: Curve o indicador em forma de anzol e puxe para trás.",
-    Z: "Gesto com movimento: Aponte o indicador e desenhe a letra Z em zigue-zague no ar."
+    Z: "Desenhe a letra Z no ar: deslize para a direita (→), desça na diagonal (↙) e trace a base (→)!"
 };
+
+// ============================================================
+// 7.5 TRAÇADO E GUIA VISUAL DA LETRA Z NO AR (Landmark 8)
+// ============================================================
+let zTrail = [];
+
+function updateZGuide(isVisible, step = 0) {
+    const guide = $("z-stroke-guide");
+    if (!guide) return;
+    if (!isVisible) {
+        guide.classList.add("hidden");
+        return;
+    }
+    guide.classList.remove("hidden");
+    const step1 = $("z-step-1");
+    const step2 = $("z-step-2");
+    const step3 = $("z-step-3");
+    if (step1) step1.className = `z-step ${step >= 1 ? "active" : ""}`;
+    if (step2) step2.className = `z-step ${step >= 2 ? "active" : ""}`;
+    if (step3) step3.className = `z-step ${step >= 3 ? "active" : ""}`;
+}
+
+function renderZTrail(tip, isExtended, strokeStep) {
+    if (!overlayCtx || !overlayCanvas) return;
+    overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+
+    const now = performance.now();
+
+    // Adiciona nova posição da ponta do indicador sempre que a mão for detectada
+    if (tip) {
+        zTrail.push({
+            x: tip[0] * overlayCanvas.width,
+            y: tip[1] * overlayCanvas.height,
+            time: now,
+        });
+    }
+
+    // Mantém o rastro ativo por 2.2 segundos para desenhar com calma
+    zTrail = zTrail.filter((p) => now - p.time <= 2200);
+
+    // Desenha traço luminoso com efeito neon / varinha de luz
+    if (zTrail.length > 1) {
+        overlayCtx.save();
+        overlayCtx.lineCap = "round";
+        overlayCtx.lineJoin = "round";
+
+        for (let i = 1; i < zTrail.length; i++) {
+            const p0 = zTrail[i - 1];
+            const p1 = zTrail[i];
+            const age = now - p1.time;
+            const alpha = Math.max(0, 1 - age / 2200);
+
+            const isSuccess = strokeStep === 3;
+            const glowRgb = isSuccess ? "0, 255, 136" : "0, 242, 254";
+            const coreRgb = isSuccess ? "255, 255, 255" : "0, 245, 160";
+
+            // Brilho externo neon (Glow)
+            overlayCtx.beginPath();
+            overlayCtx.moveTo(p0.x, p0.y);
+            overlayCtx.lineTo(p1.x, p1.y);
+            overlayCtx.strokeStyle = `rgba(${glowRgb}, ${alpha * 0.45})`;
+            overlayCtx.lineWidth = 14;
+            overlayCtx.shadowBlur = 18;
+            overlayCtx.shadowColor = `rgba(${glowRgb}, 1)`;
+            overlayCtx.stroke();
+
+            // Linha central nítida (Core)
+            overlayCtx.beginPath();
+            overlayCtx.moveTo(p0.x, p0.y);
+            overlayCtx.lineTo(p1.x, p1.y);
+            overlayCtx.strokeStyle = `rgba(${coreRgb}, ${alpha})`;
+            overlayCtx.lineWidth = 4;
+            overlayCtx.shadowBlur = 0;
+            overlayCtx.stroke();
+        }
+        overlayCtx.restore();
+    }
+
+    // Cursor pulsante na ponta do dedo indicador (sempre visível enquanto houver mão)
+    if (tip) {
+        const cx = tip[0] * overlayCanvas.width;
+        const cy = tip[1] * overlayCanvas.height;
+
+        overlayCtx.save();
+        const isSuccess = strokeStep === 3;
+        const color = isSuccess ? "#00ff88" : "#00f2fe";
+
+        // Halo
+        overlayCtx.beginPath();
+        overlayCtx.arc(cx, cy, 14, 0, Math.PI * 2);
+        overlayCtx.fillStyle = isSuccess ? "rgba(0, 255, 136, 0.25)" : "rgba(0, 242, 254, 0.25)";
+        overlayCtx.fill();
+
+        // Anel
+        overlayCtx.beginPath();
+        overlayCtx.arc(cx, cy, 8, 0, Math.PI * 2);
+        overlayCtx.strokeStyle = color;
+        overlayCtx.lineWidth = 2.5;
+        overlayCtx.shadowBlur = 12;
+        overlayCtx.shadowColor = color;
+        overlayCtx.stroke();
+
+        // Ponto central
+        overlayCtx.beginPath();
+        overlayCtx.arc(cx, cy, 3.5, 0, Math.PI * 2);
+        overlayCtx.fillStyle = "#ffffff";
+        overlayCtx.fill();
+
+        overlayCtx.restore();
+    }
+}
 
 function updateLearningReference(letter) {
     learning.reference.onerror = () => {
@@ -369,6 +480,8 @@ function updateLearningReference(letter) {
 
 function onLearningReady(msg) {
     gameState = "learning";
+    zTrail = [];
+    updateZGuide(msg.target === "Z", 0);
     updateLearningReference(msg.target);
     learning.progress.textContent = "0/3 acertos estáveis";
     if (DYNAMIC_TIPS[msg.target]) {
@@ -445,9 +558,13 @@ function onChallenge(msg) {
     hud.round.textContent = `${msg.round}/${msg.total_rounds}`;
     hud.streak.innerHTML = `${msg.streak} <span class="streak-label">COMBO</span>`;
 
+    // Reset Z tracking
+    zTrail = [];
+    updateZGuide(msg.target === "Z", 0);
+
     // Reset UI da predição
     cam.liveIcon.innerHTML = renderLucideIcon("Hand", "", 18);
-    cam.liveLabel.textContent = "Mostre sua mão";
+    cam.liveLabel.textContent = msg.target === "Z" ? "Aponte o indicador para desenhar" : "Mostre sua mão";
     cam.liveConfidence.textContent = "";
     cam.predictionBadge.classList.remove("detected");
 
@@ -471,14 +588,23 @@ function onChallenge(msg) {
 function onPrediction(msg) {
     if (gameState !== "playing" && gameState !== "learning") return;
 
-    // Limpa o canvas de overlay
-    if (overlayCtx) {
-        overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+    // Determina se o alvo atual é a letra Z
+    const activeTarget = msg.active_target || (challenge.targetLetter ? challenge.targetLetter.textContent : (learning.target ? learning.target.value : ""));
+    const isTargetZ = activeTarget === "Z";
+
+    if (isTargetZ) {
+        updateZGuide(true, msg.z_stroke_step || 0);
+        renderZTrail(msg.index_tip, msg.index_extended, msg.z_stroke_step || 0);
+    } else {
+        updateZGuide(false, 0);
+        if (overlayCtx && overlayCanvas) {
+            overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+        }
     }
 
     if (!msg.hand_detected) {
         cam.liveIcon.innerHTML = renderLucideIcon("Hand", "", 18);
-        cam.liveLabel.textContent = "Mostre sua mão";
+        cam.liveLabel.textContent = isTargetZ ? "Aponte o indicador para desenhar" : "Mostre sua mão";
         cam.liveConfidence.textContent = "";
         cam.predictionBadge.classList.remove("detected");
         cam.stabDots.forEach((d) => d.classList.remove("filled"));
@@ -490,13 +616,17 @@ function onPrediction(msg) {
         cam.liveIcon.innerHTML = isDyn
             ? renderLucideIcon("Activity", "icon-lvl-1", 18)
             : renderLucideIcon("Sparkles", "icon-lvl-1", 18);
-        cam.liveLabel.textContent = msg.label + (isDyn ? " (movimento)" : "");
+        cam.liveLabel.textContent = msg.label + (isDyn ? (msg.label === "Z" ? " (desenhado!)" : " (movimento)") : "");
         cam.liveConfidence.textContent = msg.confidence + "%";
         cam.predictionBadge.classList.add("detected");
     } else {
-        cam.liveIcon.innerHTML = renderLucideIcon("Scan", "icon-gold", 18);
-        cam.liveLabel.textContent = "Sinal fraco";
-        cam.liveConfidence.textContent = msg.confidence + "%";
+        cam.liveIcon.innerHTML = isTargetZ
+            ? renderLucideIcon("Edit3", "icon-lvl-1", 18)
+            : renderLucideIcon("Scan", "icon-gold", 18);
+        cam.liveLabel.textContent = isTargetZ
+            ? (msg.z_stroke_step === 1 ? "Topo OK! Desça na diagonal ↙" : (msg.z_stroke_step === 2 ? "Diagonal OK! Trace a base →" : "Desenhe no ar: → ↙ →"))
+            : "Sinal fraco";
+        cam.liveConfidence.textContent = msg.confidence > 0 ? msg.confidence + "%" : "";
         cam.predictionBadge.classList.remove("detected");
     }
 
@@ -513,6 +643,13 @@ function onResult(msg) {
     gameState = "feedback";
     stopSendingFrames();
     stopTimer();
+
+    // Reset Z tracking e guia
+    zTrail = [];
+    updateZGuide(false, 0);
+    if (overlayCtx && overlayCanvas) {
+        overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+    }
 
     // Atualiza HUD
     animateValue(hud.score, msg.score);
@@ -632,6 +769,11 @@ function onGameOver(msg) {
 function stopSession() {
     stopSendingFrames();
     stopTimer();
+    zTrail = [];
+    updateZGuide(false, 0);
+    if (overlayCtx && overlayCanvas) {
+        overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+    }
     if (ws) {
         ws.close();
         ws = null;

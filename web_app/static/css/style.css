@@ -584,8 +584,82 @@ body::after {
     height: 100%;
     pointer-events: none;
     z-index: 3;
-    transform: scaleX(-1);
     object-fit: cover;
+}
+
+/* Guia Interativo de Traçado da Letra Z */
+.z-stroke-guide {
+    position: absolute;
+    top: 52px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    background: rgba(11, 19, 43, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(0, 242, 254, 0.45);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 242, 254, 0.25);
+    border-radius: 30px;
+    padding: 8px 18px;
+    pointer-events: none;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: pulse-glow-z 2.2s infinite ease-in-out;
+}
+
+@keyframes pulse-glow-z {
+    0%, 100% {
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 0 0 16px rgba(0, 242, 254, 0.2);
+        border-color: rgba(0, 242, 254, 0.4);
+    }
+    50% {
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 0 0 26px rgba(0, 242, 254, 0.45);
+        border-color: rgba(0, 242, 254, 0.75);
+    }
+}
+
+.z-guide-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #00f2fe;
+    text-transform: uppercase;
+}
+
+.z-guide-icon {
+    display: inline-flex;
+    align-items: center;
+    color: #00f2fe;
+}
+
+.z-steps-row {
+    display: flex;
+    gap: 8px;
+}
+
+.z-step {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-dim, #94a3b8);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.25s ease;
+}
+
+.z-step.active {
+    background: rgba(0, 245, 160, 0.22);
+    color: #00ff88;
+    border-color: #00ff88;
+    box-shadow: 0 0 12px rgba(0, 255, 136, 0.45);
+    transform: scale(1.05);
 }
 
 /* Cantoneiras HUD de Mira Holográfica */

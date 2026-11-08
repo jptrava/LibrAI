@@ -167,14 +167,121 @@ def predict_dynamic(sequence: list[np.ndarray], min_confidence: float = DYNAMIC_
 
 
 # ============================================================
+# 1.5 DETECTOR GEOMÉTRICO DO TRAÇADO DA LETRA 'Z' (Landmark 8)
+# ============================================================
+class ZTrajectoryDetector:
+    """
+    Rastreia a trajetória contínua da ponta do indicador (Landmark 8)
+    e reconhece quando o usuário desenha a letra Z no ar.
+    Traço 1: Movimento para a DIREITA (topo)
+    Traço 2: Diagonal para a ESQUERDA e BAIXO
+    Traço 3: Movimento para a DIREITA (base)
+    """
+
+    def __init__(self):
+        self.points: list[tuple[float, float, float]] = []  # (x, y, timestamp)
+        self.last_detection_time = 0.0
+
+    def reset(self):
+        self.points.clear()
+
+    def add_point(self, x: float, y: float, timestamp: float, index_extended: bool) -> tuple[bool, int]:
+        """
+        Adiciona ponto da ponta do indicador (0.0 a 1.0 na tela).
+        Retorna: (is_z_completed, current_stroke_step [0, 1, 2, 3])
+        """
+        # Se perdeu o dedo por mais de 1.0s, reseta histórico
+        if not index_extended:
+            if self.points and (timestamp - self.points[-1][2] > 1.0):
+                self.points.clear()
+            return False, self._estimate_progress()
+
+        # Cooldown pós-detecção de 1.4s para evitar disparos repetidos
+        if timestamp - self.last_detection_time < 1.4:
+            return False, 0
+
+        # Filtra pequenos tremores (<0.005)
+        if self.points:
+            dist = float(np.hypot(x - self.points[-1][0], y - self.points[-1][1]))
+            if dist < 0.005:
+                return False, self._estimate_progress()
+
+        self.points.append((float(x), float(y), float(timestamp)))
+
+        # Mantém histórico dos últimos 2.4 segundos (tempo generoso para desenhar o Z)
+        self.points = [(px, py, pt) for (px, py, pt) in self.points if timestamp - pt <= 2.4]
+
+        if len(self.points) < 6:
+            return False, 0
+
+        is_z, step = self._check_z()
+        if is_z:
+            self.last_detection_time = timestamp
+            self.points.clear()
+            return True, 3
+
+        return False, step
+
+    def _estimate_progress(self) -> int:
+        _, step = self._check_z()
+        return step
+
+    def _check_z(self) -> tuple[bool, int]:
+        n = len(self.points)
+        if n < 6:
+            return False, 0
+
+        xs = [p[0] for p in self.points]
+        ys = [p[1] for p in self.points]
+
+        step = 0
+
+        # Busca candidatos i1 (canto superior direito) e i2 (canto inferior esquerdo)
+        for i1 in range(2, n - 2):
+            # Traço 1: deslocamento para a DIREITA no topo
+            min_x_before = min(xs[:i1])
+            dx1 = xs[i1] - min_x_before
+            if dx1 < 0.032:
+                continue
+            step = max(step, 1)
+
+            for i2 in range(i1 + 1, n - 1):
+                # Traço 2: diagonal para a ESQUERDA e BAIXO
+                dx2 = xs[i1] - xs[i2]
+                dy2 = ys[i2] - ys[i1]
+                if dx2 < 0.022 or dy2 < 0.024:
+                    continue
+                step = max(step, 2)
+
+                # Traço 3: deslocamento para a DIREITA na base
+                max_x_after = max(xs[i2:])
+                dx3 = max_x_after - xs[i2]
+                if dx3 < 0.022:
+                    continue
+                step = max(step, 3)
+
+                # Consistência das barras horizontais vs diagonal
+                s_idx = xs[:i1].index(min_x_before)
+                dy1 = abs(ys[i1] - ys[s_idx])
+                e_idx = i2 + xs[i2:].index(max_x_after)
+                dy3 = abs(ys[e_idx] - ys[i2])
+
+                # A queda vertical da diagonal deve ser perceptível
+                if dy2 >= 0.028 and dy1 < dy2 * 1.1 and dy3 < dy2 * 1.1:
+                    return True, 3
+
+        return False, step
+
+
+# ============================================================
 # 2. MEDIAPIPE
 # ============================================================
 mp_hands = mp.solutions.hands
 hands_detector = mp_hands.Hands(
-    static_image_mode=False,  # Modo vídeo: usa tracking contínuo entre frames (mais rápido e estável)
+    static_image_mode=False,  # Modo vídeo: tracking contínuo entre frames
     max_num_hands=1,
-    min_detection_confidence=0.7,
-    min_tracking_confidence=0.5,
+    min_detection_confidence=0.5,  # 0.5 para não perder tracking com motion blur
+    min_tracking_confidence=0.3,   # 0.3 para manter rastreamento firme em movimentos rápidos
 )
 
 # Lock para garantir thread-safety na inferência
@@ -205,19 +312,31 @@ def process_frame(frame_bytes: bytes) -> dict:
         results = hands_detector.process(frame_rgb)
 
         if not results.multi_hand_landmarks:
-            return {"hand_detected": False}
+            return {"hand_detected": False, "index_tip": None, "index_extended": False}
 
         hand_landmarks = results.multi_hand_landmarks[0]
+
+        # Extrai coordenadas brutas da tela (0.0 a 1.0)
+        coords = []
+        for lm in hand_landmarks.landmark:
+            coords.append([lm.x, lm.y, lm.z])
+        raw_coords = np.array(coords)
+
+        # Ponta do indicador (Landmark 8) na tela
+        index_tip = [float(raw_coords[8, 0]), float(raw_coords[8, 1])]
+
+        # Checa se o dedo indicador está levantado (em 3D para evitar distorção de perspectiva)
+        wrist_to_tip = float(np.linalg.norm(raw_coords[8] - raw_coords[0]))
+        wrist_to_mcp = float(np.linalg.norm(raw_coords[5] - raw_coords[0]))
+        index_extended = bool(wrist_to_tip > (wrist_to_mcp * 0.90))
+
+        detected_label = None
+        confidence = 0.0
 
         # ============================================================
         # INFERÊNCIA POR LANDMARKS (Geometria 3D, Alta Precisão)
         # ============================================================
         if USE_LANDMARKS and landmark_model is not None:
-            coords = []
-            for lm in hand_landmarks.landmark:
-                coords.append([lm.x, lm.y, lm.z])
-            raw_coords = np.array(coords)
-
             # Normalização: pulso como origem e divide pelo tamanho da mão
             coords = raw_coords.copy()
             coords -= coords[0].copy()
@@ -228,18 +347,22 @@ def process_frame(frame_bytes: bytes) -> dict:
             features = coords.flatten().reshape(1, -1)
             probabilities = landmark_model.predict_proba(features)[0]
             class_idx = int(np.argmax(probabilities))
-            confidence = float(probabilities[class_idx])
+            conf = float(probabilities[class_idx])
             pred_letter = landmark_model.classes_[class_idx]
+            confidence = round(conf * 100, 1)
 
-            detected_label = pred_letter if confidence > CONFIDENCE_THRESHOLD else None
+            if conf > CONFIDENCE_THRESHOLD:
+                detected_label = pred_letter
 
-            return {
-                "hand_detected": True,
-                "label": detected_label,
-                "confidence": round(confidence * 100, 1),
-                "landmarks_normalized": coords,  # (21, 3) para modelo dinâmico
-                "landmarks_screen": raw_coords,  # (21, 3) coordenadas reais da câmera
-            }
+        return {
+            "hand_detected": True,
+            "label": detected_label,
+            "confidence": confidence,
+            "landmarks_normalized": coords,  # (21, 3) para modelo dinâmico
+            "landmarks_screen": raw_coords,  # (21, 3) coordenadas reais da câmera
+            "index_tip": index_tip,
+            "index_extended": index_extended,
+        }
 
 
 
@@ -365,9 +488,10 @@ class GameSession:
         self.round_start_time = 0.0
         self.learning_target = None
         self.learning_streak = 0
-        # Buffer para acumulação de landmarks para classificação dinâmica (H, J, Z)
+        # Buffer para acumulação de landmarks para classificação dinâmica (H, J, K, X, Z)
         self.dynamic_landmarks_buffer: list[np.ndarray] = []
         self.dynamic_motion_threshold = 0.02  # Limiar mínimo de movimento para ativar dinâmico
+        self.z_detector = ZTrajectoryDetector()  # Detector dedicado do traçado da letra Z
 
     def start_learning(self, target: str) -> dict:
         if target not in AVAILABLE_LETTERS:
@@ -376,6 +500,7 @@ class GameSession:
         self.learning_streak = 0
         self.predictions_window.clear()
         self.dynamic_landmarks_buffer.clear()
+        self.z_detector.reset()
         return {"type": "learning_ready", "target": target}
 
     def add_learning_prediction(self, label: str) -> tuple[dict | None, int]:
@@ -386,7 +511,8 @@ class GameSession:
             self.predictions_window = self.predictions_window[-self.WINDOW_SIZE:]
         counts = Counter(self.predictions_window)
         target_count = counts.get(self.learning_target, 0)
-        threshold = 2 if self.learning_target in DYNAMIC_LETTERS else self.CONFIRM_THRESHOLD
+        # Para Z desenhado, 1 traçado completo já valida; para demais dinâmicas, 2; estáticas 4
+        threshold = 1 if self.learning_target == "Z" else (2 if self.learning_target in DYNAMIC_LETTERS else self.CONFIRM_THRESHOLD)
         if target_count >= threshold:
             self.predictions_window.clear()
             self.learning_streak += 1
@@ -409,6 +535,7 @@ class GameSession:
         self.current_target = random.choice(AVAILABLE_LETTERS)
         self.predictions_window.clear()
         self.dynamic_landmarks_buffer.clear()
+        self.z_detector.reset()
         self.confirmed = False
         self.round_start_time = time.time()
         return {
@@ -431,6 +558,7 @@ class GameSession:
         self.confirmed = True
         self.streak = 0
         self.dynamic_landmarks_buffer.clear()
+        self.z_detector.reset()
         cfg = self.PHASE_CONFIGS.get(self.phase, self.PHASE_CONFIGS[1])
         return {
             "type": "result",
@@ -455,7 +583,8 @@ class GameSession:
         counts = Counter(self.predictions_window)
         # Só avalia a consistência da letra alvo: não encerra a rodada se fizer outra letra
         target_count = counts.get(self.current_target, 0)
-        threshold = 2 if self.current_target in DYNAMIC_LETTERS else self.CONFIRM_THRESHOLD
+        # Para Z desenhado, 1 traçado completo já valida; para demais dinâmicas, 2; estáticas 4
+        threshold = 1 if self.current_target == "Z" else (2 if self.current_target in DYNAMIC_LETTERS else self.CONFIRM_THRESHOLD)
 
         if target_count >= threshold:
             self.confirmed = True
@@ -545,15 +674,30 @@ async def websocket_endpoint(websocket: WebSocket):
 
                 detected_label = result.get("label")
                 confidence = result.get("confidence", 0)
+                index_tip = result.get("index_tip")
+                index_extended = result.get("index_extended", False)
 
-                # Gerenciamento de landmarks para gestos dinâmicos (H, J, Z)
+                active_target = session.learning_target if session.learning_target is not None else session.current_target
+                z_stroke_step = 0
+
+                # 1. Rastreamento e reconhecimento geométrico do Z via ponta do indicador (Landmark 8)
+                if result.get("hand_detected") and index_tip:
+                    now_t = time.time()
+                    z_completed, z_step = session.z_detector.add_point(index_tip[0], index_tip[1], now_t, index_extended)
+                    z_stroke_step = z_step
+
+                    if z_completed:
+                        detected_label = "Z"
+                        confidence = 99.0
+
+                # 2. Gerenciamento de landmarks para gestos dinâmicos tradicionais (H, J, K, X)
                 if result.get("hand_detected") and "landmarks_normalized" in result:
                     session.dynamic_landmarks_buffer.append(result)
                     if len(session.dynamic_landmarks_buffer) > DYNAMIC_SEQUENCE_LENGTH * 2:
                         session.dynamic_landmarks_buffer = session.dynamic_landmarks_buffer[-DYNAMIC_SEQUENCE_LENGTH * 2:]
 
                     # Se tivermos frames suficientes e o modelo dinâmico estiver carregado
-                    if USE_DYNAMIC and len(session.dynamic_landmarks_buffer) >= DYNAMIC_SEQUENCE_LENGTH:
+                    if USE_DYNAMIC and len(session.dynamic_landmarks_buffer) >= DYNAMIC_SEQUENCE_LENGTH and detected_label != "Z":
                         target_is_dynamic = (session.current_target in DYNAMIC_LETTERS) or (session.learning_target in DYNAMIC_LETTERS)
                         
                         recent_items = session.dynamic_landmarks_buffer[-DYNAMIC_SEQUENCE_LENGTH:]
@@ -572,8 +716,10 @@ async def websocket_endpoint(websocket: WebSocket):
                             min_conf = 0.45 if target_is_dynamic else 0.55
                             dyn_letter, dyn_conf = predict_dynamic(recent_seq, min_confidence=min_conf)
                             if dyn_letter:
-                                detected_label = dyn_letter
-                                confidence = round(dyn_conf * 100, 1)
+                                # Para o Z, priorizamos o detector de traçado geométrico para evitar falsos positivos
+                                if dyn_letter != "Z" or active_target != "Z":
+                                    detected_label = dyn_letter
+                                    confidence = round(dyn_conf * 100, 1)
                 else:
                     # Mão não detectada: limpa buffer
                     session.dynamic_landmarks_buffer.clear()
@@ -588,8 +734,7 @@ async def websocket_endpoint(websocket: WebSocket):
                     else:
                         game_result, stabilization = session.add_prediction(detected_label)
 
-                active_target = session.learning_target if session.learning_target is not None else session.current_target
-                target_threshold = 2 if (active_target in DYNAMIC_LETTERS) else session.CONFIRM_THRESHOLD
+                target_threshold = 1 if (active_target == "Z") else (2 if (active_target in DYNAMIC_LETTERS) else session.CONFIRM_THRESHOLD)
 
                 await websocket.send_json(
                     {
@@ -600,6 +745,10 @@ async def websocket_endpoint(websocket: WebSocket):
                         "stabilization": stabilization,
                         "stabilization_target": target_threshold,
                         "is_dynamic": detected_label in DYNAMIC_LETTERS if detected_label else False,
+                        "index_tip": index_tip,
+                        "index_extended": index_extended,
+                        "z_stroke_step": z_stroke_step,
+                        "active_target": active_target,
                     }
                 )
 

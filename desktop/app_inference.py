@@ -122,7 +122,7 @@ while cap.isOpened():
                             cv2.FONT_HERSHEY_SIMPLEX, 1.2, (0, 255, 157) if USE_LANDMARKS else (255, 0, 0), 3, cv2.LINE_AA)
 
     # Mostrar a janela final
-    cv2.imshow('HANDTRACKER - LIBRAS (Edge AI)', frame)
+    cv2.imshow('LIBRAI - LIBRAS (Edge AI)', frame)
 
     # Pressione a tecla 'q' para encerrar
     if cv2.waitKey(1) & 0xFF == ord('q'):

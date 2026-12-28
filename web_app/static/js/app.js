@@ -1,5 +1,5 @@
 /**
- * HandTracker Web — Cliente
+ * LIBRAI Web — Cliente
  * Gerencia câmera, WebSocket, e toda a lógica do jogo no browser.
  */
 
@@ -714,7 +714,7 @@ function onGameOver(msg) {
         msg.phase = selectedPhase || 1;
     }
     currentGameOverPhase = msg.phase;
-    sessionStorage.setItem("handtracker-result", JSON.stringify(msg));
+    sessionStorage.setItem("librai-result", JSON.stringify(msg));
 
     if (!gameover.finalScore) {
         window.location.href = `/static/pages/gameover.html?t=${Date.now()}`;
@@ -1168,7 +1168,7 @@ function animateValue(el, newValue) {
 // ============================================================
 // 11. INIT
 // ============================================================
-console.log("[HandTracker Web] App carregado. Pronto para jogar!");
+console.log("[LIBRAI Web] App carregado. Pronto para jogar!");
 
 if ($("screen-game")) {
     const params = new URLSearchParams(window.location.search);
@@ -1185,7 +1185,7 @@ if ($("screen-game")) {
 }
 
 if ($("screen-gameover")) {
-    const result = sessionStorage.getItem("handtracker-result");
+    const result = sessionStorage.getItem("librai-result");
     if (result) {
         const message = JSON.parse(result);
         currentGameOverPhase = message.phase || 1;

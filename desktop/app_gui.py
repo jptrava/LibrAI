@@ -49,7 +49,7 @@ ctk.set_appearance_mode("dark")
 
 app = ctk.CTk()
 app.geometry("1200x700")
-app.title("HandTracker Pro | Edge AI Dashboard")
+app.title("LIBRAI | Edge AI Dashboard")
 app.configure(fg_color="#0B0F19") # Fundo Azul Marinho Profundo
 
 # --- CORES DO TEMA ---
@@ -64,7 +64,7 @@ COLOR_WARNING = "#FF4C4C"     # Vermelho (Confiança Baixa)
 header_frame = ctk.CTkFrame(app, fg_color="transparent", height=70)
 header_frame.pack(fill="x", padx=40, pady=(20, 10))
 
-title_label = ctk.CTkLabel(header_frame, text="HANDTRACKER", font=ctk.CTkFont(family="Helvetica", size=32, weight="bold"), text_color="#FFFFFF")
+title_label = ctk.CTkLabel(header_frame, text="LIBRAI", font=ctk.CTkFont(family="Helvetica", size=32, weight="bold"), text_color="#FFFFFF")
 title_label.pack(side="left")
 
 subtitle_label = ctk.CTkLabel(header_frame, text=" | AUTOMATIC LIBRAS TRANSLATION", font=ctk.CTkFont(family="Helvetica", size=16), text_color=COLOR_TEXT_MUTED)

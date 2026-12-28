@@ -1,5 +1,5 @@
 """
-HandTracker Web — Servidor FastAPI
+LIBRAI Web — Servidor FastAPI
 Roda o modelo de Libras e serve o jogo gamificado.
 Uso: python server.py   →  abra http://localhost:8000
 """
@@ -369,7 +369,7 @@ def process_frame(frame_bytes: bytes) -> dict:
 # ============================================================
 # 3. FASTAPI APP
 # ============================================================
-app = FastAPI(title="HandTracker Web")
+app = FastAPI(title="LIBRAI Web")
 
 @app.middleware("http")
 async def add_no_cache_header(request, call_next):
@@ -766,7 +766,7 @@ async def websocket_endpoint(websocket: WebSocket):
 # ============================================================
 if __name__ == "__main__":
     print("=" * 55)
-    print("   HANDTRACKER WEB - Aprendizado de Libras")
+    print("   LIBRAI WEB - Aprendizado de Libras")
     print("   Abra no navegador: http://localhost:8000")
     print("=" * 55 + "\n")
     uvicorn.run(app, host="0.0.0.0", port=8000)

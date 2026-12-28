@@ -1,29 +1,89 @@
-# Ambientes Virtuais
-venv311/
+# ============================================================
+# LIBRAI - .gitignore (Python / FastAPI / ML)
+# ============================================================
+
+# ---------- Ambientes virtuais ----------
 venv/
+venv*/
 .venv/
 env/
+ENV/
+.python-version
+
+# ---------- Segredos e configuracao local ----------
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+credentials*.json
+secrets*.json
+service-account*.json
 
-# Datasets (Arquivos muito grandes para o GitHub)
-dataset/
-dataset_mascarado/
-
-# Cache do Python
+# ---------- Cache / build do Python ----------
 __pycache__/
 *.py[cod]
 *$py.class
+*.so
+build/
+dist/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
 
-# IDEs
+# ---------- Testes, lint e cobertura ----------
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# ---------- Jupyter ----------
+.ipynb_checkpoints/
+
+# ---------- IDEs e sistema operacional ----------
 .vscode/
 .idea/
+*.code-workspace
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
 
-# Logs e Modelos Temporários
+# ---------- Logs e temporarios ----------
 *.log
-checkpoint/
+logs/
+*.tmp
+*.bak
+tmp/
+temp/
 
-# Datasets processados (muito grandes para GitHub)
+# ---------- Banco de dados local (criado automaticamente pelo servidor) ----------
+*.db
+*.sqlite
+*.sqlite3
+
+# ---------- Datasets brutos (muito grandes para o GitHub) ----------
+dataset/
+dataset_mascarado/
+data/raw/
 landmarks_dataset.csv
 
-# Modelos CNN legados (muito grandes, ~34MB)
+# ---------- Midias locais de teste ----------
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+# ---------- Modelos legados / checkpoints ----------
+# Os modelos de producao (models/*.pkl) SAO versionados.
 *.h5
+*.keras
+*.onnx
+checkpoint/
+checkpoints/

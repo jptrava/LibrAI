@@ -1,5 +1,5 @@
 # ============================================================
-# Dockerfile para LibrAI (HandTracker Web)
+# Dockerfile para LIBRAI Web
 # Otimizado para Render.com, Railway e nuvens Docker
 # ============================================================
 FROM python:3.10-slim

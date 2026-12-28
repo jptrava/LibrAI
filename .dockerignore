@@ -1,5 +1,6 @@
 .git
 .venv
+venv
 venv311
 dataset
 desktop
@@ -9,5 +10,8 @@ __pycache__
 *.pyo
 *.pyd
 .env
+.env.*
 .gitignore
 README.md
+*.db
+dynamic_landmarks_dataset.csv
